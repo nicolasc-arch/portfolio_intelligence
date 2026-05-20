@@ -1,0 +1,668 @@
+table _Profitability
+	lineageTag: 757352d5-700f-4302-92c5-ef25ff450c19
+
+	column LOAN_ID
+		formatString: 0
+		lineageTag: 39358ac1-6281-4462-ae61-0eb3463787a6
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: FACT_COLLECTIONS[LOAN_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		formatString: 0
+		lineageTag: 69e6e6f3-1e25-4983-bf61-e2735baa9314
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: FACT_COLLECTIONS[CUSTOMER_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENCY
+		lineageTag: a1c88e56-8a5b-4e39-92a4-d2471ecc835b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CURRENCY]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRINCIPAL
+		lineageTag: ea845c36-3ab3-48e8-a9db-d6a39dd26a4d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [PRINCIPAL]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COMMISSION_GP
+		lineageTag: b4a34c7e-a3c0-4f93-bb40-50cba11534af
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [COMMISSION_GP]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ORDINARY_INTEREST_A
+		lineageTag: e632e12a-8efd-4943-8860-4a62b0acb37c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [ORDINARY_INTEREST_A]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ORDINARY_INTEREST_B
+		lineageTag: 315a06bc-8194-49bf-a3cf-fcb05defb27b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [ORDINARY_INTEREST_B]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAST_DUE_INTEREST
+		lineageTag: dd699388-0a08-4919-8e82-fc335804ccb6
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [PAST_DUE_INTEREST]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '_Issue Date'
+		formatString: General Date
+		lineageTag: 98dbc387-8459-45d4-8a50-da73d70f0104
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [_Issue Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Payment Date'
+		formatString: General Date
+		lineageTag: 02cf651f-33ef-4b78-a48c-36e847626b9a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Payment Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Amex Payment'
+		formatString: General Date
+		lineageTag: 6cec0605-e613-4387-9d31-56bafb0d04ae
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Amex Payment]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TNA
+		lineageTag: 8e9c8b57-a5f3-460e-95f2-c298747b7cca
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [TNA]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'TNA interest'
+		lineageTag: 0913c8e2-7cb2-48de-b9ed-10ea20f612d1
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [TNA interest]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'TNA interchange'
+		lineageTag: cca4a1d4-66d4-47e1-8078-17e7b166b947
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [TNA interchange]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Repayment_Days
+		lineageTag: a7d40248-d8ce-4ec5-a9b8-68c93f960cf7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Repayment_Days]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Intercambio
+		lineageTag: a13f42a8-e3bd-4386-99b8-bb2625aa452e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Intercambio]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Settlement
+		lineageTag: 1b62dee1-deea-4474-bf3c-49067e0ed7b4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Settlement]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LINE_ID
+		formatString: 0
+		lineageTag: bcb74e50-1cb7-4450-afca-349f771d4988
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [LINE_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column RELATION_ID
+		formatString: 0
+		lineageTag: 0a4b763f-2f52-4232-afba-aa8ea6a9b45c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RELATION_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROJECT_ID
+		formatString: 0
+		lineageTag: 43d2ad35-0383-426f-be06-f25b3f2fde60
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PROJECT_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Text Loan ID' = ```
+			
+			    FORMAT ( _Profitability[LOAN_ID], "0" )
+			```
+		lineageTag: 2dbc7ffc-db82-4718-b758-ee86ef59ac45
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Profitability = calculated
+		mode: import
+		source = ```
+				
+				
+				    SUMMARIZE (
+				
+				        FILTER(
+				
+				            SUMMARIZE (
+				
+				                FACT_COLLECTIONS,
+				
+				                FACT_COLLECTIONS[LOAN_ID],
+				
+				                FACT_COLLECTIONS[LINE_ID],
+				
+				                FACT_COLLECTIONS[CUSTOMER_ID],
+				
+				                FACT_COLLECTIONS[RELATION_ID],
+				
+				                FACT_COLLECTIONS[PROJECT_ID],
+				
+				                FACT_COLLECTIONS[PRINCIPAL],
+				
+				                FACT_COLLECTIONS[CURRENCY],
+				
+				                FACT_COLLECTIONS[COMMISSION_GP],
+				
+				                FACT_COLLECTIONS[ORDINARY_INTEREST_A],
+				
+				                FACT_COLLECTIONS[ORDINARY_INTEREST_B],
+				
+				                FACT_COLLECTIONS[PAST_DUE_INTEREST],
+				
+				                FACT_COLLECTIONS[ISSUE_DATE],
+				
+				                FACT_COLLECTIONS[_Amex Payment Date],
+				
+				                FACT_COLLECTIONS[_Proportional Term],
+				
+				                FACT_COLLECTIONS[PAYMENT_DATE],
+				
+				                DIM_LOAN[LOAN_STATUS],
+				
+				                FACT_COLLECTIONS[PAYMENT_TYPE]
+				
+				            ),
+				
+				            DIM_LOAN[LOAN_STATUS] = "Paid Off"
+				
+				            && FACT_COLLECTIONS[PAYMENT_TYPE] = "Voluntary"
+				
+				            && NOT ISBLANK(FACT_COLLECTIONS[_Amex Payment Date])
+				
+				        ),
+				
+				        FACT_COLLECTIONS[LOAN_ID],
+				
+				        FACT_COLLECTIONS[CUSTOMER_ID],
+				
+				        "CURRENCY", MAX ( FACT_COLLECTIONS[CURRENCY] ),
+				
+				        "LINE_ID", MAX ( FACT_COLLECTIONS[LINE_ID] ),
+				
+				        "RELATION_ID", MAX (FACT_COLLECTIONS[RELATION_ID]),
+				
+				        "PROJECT_ID", MAX (FACT_COLLECTIONS[PROJECT_ID]),
+				
+				        "PRINCIPAL", SUM ( FACT_COLLECTIONS[PRINCIPAL] ),
+				
+				        "COMMISSION_GP", SUM ( FACT_COLLECTIONS[COMMISSION_GP] ),
+				
+				        "ORDINARY_INTEREST_A", SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_A] ),
+				
+				        "ORDINARY_INTEREST_B",SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_B] ),
+				
+				        "PAST_DUE_INTEREST", SUM ( FACT_COLLECTIONS[PAST_DUE_INTEREST] ),
+				
+				        "_Issue Date", MAX ( FACT_COLLECTIONS[ISSUE_DATE] ),
+				
+				        "Payment Date", MAX ( FACT_COLLECTIONS[PAYMENT_DATE] ),
+				
+				        "Amex Payment", MAX ( FACT_COLLECTIONS[_Amex Payment Date] ),
+				
+				        "TNA",
+				
+				            VAR Principal =
+				
+				                CALCULATE ( SUM ( FACT_COLLECTIONS[PRINCIPAL] ) )
+				
+				            VAR Intereses =
+				
+				                SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_A] ) + SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_B] ) + SUM ( FACT_COLLECTIONS[PAST_DUE_INTEREST] )
+				
+				            VAR Intercambio =
+				
+				                VAR Interchange =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[INTERCHANGE],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				            VAR Monto =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[AMOUNT],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                RETURN
+				
+				                    CALCULATE ( Interchange * ( Principal / Monto ) )
+				
+				            VAR ComisionGP =
+				
+				                SUM ( FACT_COLLECTIONS[COMMISSION_GP] )
+				
+				            VAR Repayment_Days =
+				
+				                IF (
+				
+				                    OR (
+				
+				                        SUM ( FACT_COLLECTIONS[_Proportional Term] ) <= 0,
+				
+				                        DATEDIFF(MAX ( FACT_COLLECTIONS[_Amex Payment Date] ), MAX ( FACT_COLLECTIONS[PAYMENT_DATE] ), DAY) <=0 ), 1,
+				
+				                    SUM ( FACT_COLLECTIONS[_Proportional Term] )
+				
+				                )
+				
+				            VAR TNA =
+				
+				                CALCULATE (
+				
+				                    (
+				
+				                        ( ( Intereses + Intercambio ) / ( Principal - Intercambio ) / Repayment_Days ) * 360
+				
+				                            * (
+				
+				                                SUM ( FACT_COLLECTIONS[PAYMENT_AMOUNT] )
+				
+				                                    / CALCULATE (
+				
+				                                        SUM ( FACT_COLLECTIONS[PAYMENT_AMOUNT] ),
+				
+				                                        ALLEXCEPT ( FACT_COLLECTIONS, FACT_COLLECTIONS[LOAN_ID] )
+				
+				                                    )
+				
+				                            )
+				
+				                    )
+				
+				                )
+				
+				            RETURN
+				
+				                IF(
+				
+				                    ISERROR(TNA) || TNA = BLANK() || TNA = 1/0,
+				
+				                    BLANK(),
+				
+				                    TNA
+				
+				                ),
+				
+				        "TNA interest",
+				
+				            -- The same logic for "TNA interest" part
+				
+				            VAR Principal =
+				
+				                CALCULATE ( SUM ( FACT_COLLECTIONS[PRINCIPAL] ) )
+				
+				            VAR Intereses =
+				
+				                SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_A] ) + SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_B] ) +
+				
+				                SUM ( FACT_COLLECTIONS[PAST_DUE_INTEREST] )
+				
+				            VAR Intercambio =
+				
+				                VAR Interchange =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[INTERCHANGE],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                VAR Monto =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[AMOUNT],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                RETURN
+				
+				                    CALCULATE ( Interchange * ( Principal / Monto ) )
+				
+				            VAR ComisionGP =
+				
+				                SUM ( FACT_COLLECTIONS[COMMISSION_GP] )
+				
+				            VAR Repayment_Days =
+				
+				                IF(
+				
+				                    SUM ( FACT_COLLECTIONS[_Proportional Term] ) <= 0, 1,
+				
+				                    SUM ( FACT_COLLECTIONS[_Proportional Term] )
+				
+				                )
+				
+				            VAR TNA =
+				
+				                CALCULATE (
+				
+				                    (
+				
+				                        ( ( Intereses ) / ( Principal - Intercambio ) / Repayment_Days ) * 360
+				
+				                            * (
+				
+				                                SUM ( FACT_COLLECTIONS[PAYMENT_AMOUNT] )
+				
+				                                    / CALCULATE (
+				
+				                                        SUM ( FACT_COLLECTIONS[PAYMENT_AMOUNT] ),
+				
+				                                        ALLEXCEPT ( FACT_COLLECTIONS, FACT_COLLECTIONS[LOAN_ID] )
+				
+				                                    )
+				
+				                            )
+				
+				                    )
+				
+				                )
+				
+				            RETURN
+				
+				                IF(
+				
+				                    ISERROR(TNA) || TNA = BLANK() || TNA = 1/0,
+				
+				                    BLANK(),
+				
+				                    TNA
+				
+				                ),
+				
+				        "TNA interchange",
+				
+				            -- The same logic for "TNA interchange" part
+				
+				            VAR Principal =
+				
+				                CALCULATE ( SUM ( FACT_COLLECTIONS[PRINCIPAL] ) )
+				
+				            VAR Intereses =
+				
+				                SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_A] ) + SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_B] ) +
+				
+				                SUM ( FACT_COLLECTIONS[PAST_DUE_INTEREST] )
+				
+				            VAR Intercambio =
+				
+				                VAR Interchange =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[INTERCHANGE],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                VAR Monto =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[AMOUNT],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                RETURN
+				
+				                    CALCULATE ( Interchange * ( Principal / Monto ) )
+				
+				            VAR ComisionGP =
+				
+				                MAX ( FACT_COLLECTIONS[COMMISSION_GP] )
+				
+				            VAR Repayment_Days =
+				
+				                IF(
+				
+				                    SUM ( FACT_COLLECTIONS[_Proportional Term] ) <= 0, 1,
+				
+				                    SUM ( FACT_COLLECTIONS[_Proportional Term] )
+				
+				                )
+				
+				            VAR TNA =
+				
+				                CALCULATE (
+				
+				                    (
+				
+				                        ( ( Intercambio ) / ( Principal - Intercambio ) / Repayment_Days ) * 360
+				
+				                            * (
+				
+				                                SUM ( FACT_COLLECTIONS[PAYMENT_AMOUNT] )
+				
+				                                    / CALCULATE (
+				
+				                                        SUM ( FACT_COLLECTIONS[PAYMENT_AMOUNT] ),
+				
+				                                        ALLEXCEPT ( FACT_COLLECTIONS, FACT_COLLECTIONS[LOAN_ID] )
+				
+				                                    )
+				
+				                            )
+				
+				                    )
+				
+				                )
+				
+				            RETURN
+				
+				                IF(
+				
+				                    ISERROR(TNA) || TNA = BLANK() || TNA = 1/0,
+				
+				                    BLANK(),
+				
+				                    TNA
+				
+				                ),
+				
+				        "Repayment_Days",
+				
+				                IF (
+				
+				                    OR (
+				
+				                        SUM ( FACT_COLLECTIONS[_Proportional Term] ) <= 0,
+				
+				                        DATEDIFF(MAX ( FACT_COLLECTIONS[_Amex Payment Date] ), MAX ( FACT_COLLECTIONS[PAYMENT_DATE] ), DAY) <=0 ), 1,
+				
+				                    SUM ( FACT_COLLECTIONS[_Proportional Term] )
+				
+				                ),
+				
+				        "Intercambio",
+				
+				                VAR Principal =
+				
+				                    CALCULATE ( SUM ( FACT_COLLECTIONS[PRINCIPAL] ) )
+				
+				                VAR Interchanged =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[INTERCHANGE],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                VAR Monto =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[AMOUNT],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                RETURN
+				
+				                    CALCULATE ( Interchanged * ( Principal / Monto ) ),
+				
+				        "Settlement",
+				
+				            VAR Principal =
+				
+				                CALCULATE ( SUM ( FACT_COLLECTIONS[PRINCIPAL] ) )
+				
+				            VAR Intercambio =
+				
+				                VAR Interchanged =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[INTERCHANGE],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                VAR Monto =
+				
+				                    LOOKUPVALUE (
+				
+				                        FACT_DISBURSEMENTS[AMOUNT],
+				
+				                        FACT_DISBURSEMENTS[LOAN_ID],
+				
+				                        FACT_COLLECTIONS[LOAN_ID]
+				
+				                    )
+				
+				                RETURN
+				
+				                    CALCULATE ( Interchanged * ( Principal / Monto ) )
+				
+				            RETURN
+				
+				                Principal - Intercambio
+				
+				    )
+				```
+
+	annotation PBI_Id = 70e6617c690d4f39b2d9b190c681c390
+

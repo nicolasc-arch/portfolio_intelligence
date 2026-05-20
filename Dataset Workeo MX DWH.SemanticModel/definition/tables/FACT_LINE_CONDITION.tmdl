@@ -1,0 +1,97 @@
+table FACT_LINE_CONDITION
+	lineageTag: 1948e286-7377-4353-96c2-f426be12ebc8
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 909d2cae-7e6b-4ed7-a8a9-ea35816a9409
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: a3802e12-26cb-49df-bdb7-d5297bcdf79a
+		summarizeBy: none
+		sourceColumn: LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SCORE
+		dataType: int64
+		formatString: 0
+		lineageTag: 12bcb948-5896-4729-b2a0-a60086aec7e4
+		summarizeBy: sum
+		sourceColumn: SCORE
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_CONDITION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cae13f9-551a-4f56-ab8c-44a1b5ef0527
+		summarizeBy: count
+		sourceColumn: LINE_CONDITION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAX_TERM
+		dataType: int64
+		formatString: 0
+		lineageTag: 5262204c-74f2-4424-b74e-8fa1ad45ded7
+		summarizeBy: sum
+		sourceColumn: MAX_TERM
+
+		annotation SummarizationSetBy = Automatic
+
+	column HISTORICAL_STATUS
+		dataType: string
+		lineageTag: e3ccd057-21d2-47a4-9879-9e6860f47126
+		summarizeBy: none
+		sourceColumn: HISTORICAL_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALID_FROM
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e151bde-d729-4206-80bd-fdfa9e5fb424
+		summarizeBy: none
+		sourceColumn: VALID_FROM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column VALID_TO
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6fa95c04-c5df-49b9-bbf7-ecd31db4caf9
+		summarizeBy: none
+		sourceColumn: VALID_TO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition FACT_LINE_CONDITION = m
+		mode: import
+		queryGroup: FACTS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="FACT_LINE_CONDITION",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

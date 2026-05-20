@@ -1,0 +1,45 @@
+/// La tabla es usada en:
+/// Informe: Todos los reportes
+/// 
+/// Detalles Generales: Tabla con lista de proyectos a consultar. Tiene la funcionalidad de filtrar o consolidar el proyecto de interés que quiera el usuario.
+/// 
+/// Fuente Principal: Datos especificados Power BI
+/// 
+/// Area Encargada de Actualizacion: Portfolio Intelligence
+/// 
+/// Periodicidad: Dependiente de la cantidad de proyectos que se encuentren.
+table _CurrencySelector
+	lineageTag: 901df767-1a61-41ca-b03b-e1606c733c25
+
+	column CURRENCY
+		lineageTag: c835994d-ed19-46f7-b496-8de2353591de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Currency]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENCY_ID
+		formatString: 0
+		lineageTag: 593df009-a22c-4a93-9b45-31f4c1f0287f
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [CURRENCY_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _CurrencySelector = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "CURRENCY", STRING,
+				    "CURRENCY_ID", INTEGER,
+				    {
+				        {"USD",1},
+				        {"MXN",2}
+				    }
+				)
+
+	annotation PBI_Id = ba04e0ffcc194bbca6c2d1a592063b27
+

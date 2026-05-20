@@ -1,0 +1,59 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup DIMENSIONS
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup FACTS
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup PARAMETERS
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup AUX_TABLES
+
+	annotation PBI_QueryGroupOrder = 3
+
+annotation PBI_QueryOrder = ["DIM_CREDIT_LINES","DIM_CUSTOMER","FACT_DISBURSEMENTS","FACT_COLLECTIONS","DIM_CARD_RELATION","DIM_EXCHANGE_RATE","WorkspaceId","DataflowId","FACT_BALANCES","BALANCES_SNAPSHOT","_MeasureSelector","DIM_LOAN","DIM_CUSTOMER_DEBT_CAPACITY","FACT_LINE_CONDITION"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","MCP-PBIModeling","DevMode"]
+
+ref table _DateDimension
+ref table _MEASURES
+ref table FACT_DISBURSEMENTS
+ref table _CurrencySelector
+ref table DIM_EXCHANGE_RATE
+ref table FACT_COLLECTIONS
+ref table _DimProject
+ref table _DynamicField
+ref table FACT_BALANCES
+ref table _MeasureSelector
+ref table _BucketsDelinquency
+ref table _OrdFr
+ref table BALANCES_SNAPSHOT
+ref table DIM_CREDIT_LINES
+ref table DIM_CUSTOMER
+ref table DIM_CARD_RELATION
+ref table DIM_LOAN
+ref table _OutstandingBreakdown
+ref table _ExchangeType
+ref table _OutstandingBreakdownFR
+ref table _Profitability
+ref table _ProfitabilityMeasures
+ref table DIM_CUSTOMER_DEBT_CAPACITY
+ref table FACT_LINE_CONDITION
+ref table _ClientStatus
+ref table FR_Slicer_Table
+
+ref cultureInfo es-CO
+

@@ -1,0 +1,53 @@
+/// La tabla es usada en:
+/// Informe: Provisions
+/// 
+/// Detalles Generales: Tabla con la lista de ordenacion de los buckets de cartera abierta.
+/// 
+/// Fuente Principal: Datos especificados Power BI
+/// 
+/// Area Encargada de Actualizacion: Portfolio Intelligence
+/// 
+/// Periodicidad: Dependiente de las necesidades de negocio.
+table _OrdFr
+	lineageTag: a25afb10-e0b5-4648-8f49-9d9aaa23d61b
+
+	column 'BUCKETS FLOW RATES'
+		lineageTag: c2371177-0e09-4961-b657-5d0e1c47c5ff
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [BUCKETS FLOW RATES]
+		sortByColumn: ORDER
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER
+		formatString: 0
+		lineageTag: 42d9594a-134b-46f1-97db-31f5aec23bc7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ORDER]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _OrdFr = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE (
+				    "BUCKETS FLOW RATES", STRING,
+				    "ORDER", INTEGER,
+				    {
+				        { "Current", 1},
+				        { "1 - 30", 2},
+				        { "31 - 60", 3},
+				        { "61 - 90", 4},
+				        { "91 - 120", 5},
+				        { "121 - 150", 6},
+				        { "151 - 180", 7},
+				        { "> 180", 8} 
+				    }
+				)
+				```
+
+	annotation PBI_Id = c085d1d18f894214879213999d654e0e
+

@@ -1,0 +1,387 @@
+/// La tabla es usada en:
+/// Informe: Significativamente en todos.
+/// 
+/// Detalles Generales: Tabla con la lista de líneas de crédito de los clientes y sus respectivos atributos a analizar
+/// 
+/// Fuente Principal: Excel “Keo, Tabla de amortización” – hoja LINEAS DE CREDITO.
+/// Excel “Tablas Updated” – Hojas Clientes, Credit Lines Históricas BI, Approved UW Credit Lines.
+/// Excel “Traduccion – Amortizacion – I2C”, Hojas Credit Line Histórica, Lineas de Credito BI, Lineas de Credito, Empresa.
+/// Excel “Control de Tarjetas”, hoja Clientes
+/// 
+/// Area Encargada de Actualizacion: Operaciones para Keo, Tabla de amortización.
+/// Portfolio Intelligence para Tablas updated y Traduccion – amortización – I2C
+/// Producto para Control de tarjetas.
+/// 
+/// Periodicidad: La periodicidad de actualización depende de la casuistica presentada.
+/// 1.	Agregación de nuevo cliente: Operaciones agrega el cliente, Producto lo indica en su archivo con la respectiva información y Portfolio Intelligence debe agregarlos en sus históricos y en traducción unificar las descripciones.
+/// 2.	Cambios en los montos de línea de crédito: Mensualmente se debe actualizar la información histórica de las líneas de crédito en el Excel de tablas updated, esto se encarga portfolio Intelligence una vez que se sepa que el cierre esta finalizado.
+table FACT_DISBURSEMENTS
+	lineageTag: f5fc0f31-5ae2-4bde-8ba5-32bc16e4fa89
+
+	column LOAN_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 20226331-9f29-4848-ac47-ad6f64b07523
+		summarizeBy: none
+		sourceColumn: LOAN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 66f40800-ffbe-45a3-9d50-9b996fd47e4e
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AMOUNT
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 770c233a-c7a5-4a64-91a0-24b651be124c
+		summarizeBy: sum
+		sourceColumn: AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENCY
+		dataType: string
+		lineageTag: ba00f5a7-ceda-4dd7-93b8-b050eb9610a3
+		summarizeBy: none
+		sourceColumn: CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column INTERCHANGE
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9755846e-7758-4666-85bf-d9949eecf132
+		summarizeBy: sum
+		sourceColumn: INTERCHANGE
+
+		annotation SummarizationSetBy = Automatic
+
+	column SETTLEMENT
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: fa05fda8-cf91-4000-b71c-c76d1a045d43
+		summarizeBy: sum
+		sourceColumn: SETTLEMENT
+
+		annotation SummarizationSetBy = Automatic
+
+	column TERM
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b2bc0f3-928b-4577-ae1d-4994bbbac31f
+		summarizeBy: sum
+		sourceColumn: TERM
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISSUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: a0891fb3-25c0-487b-9c8f-329999f6bb24
+		summarizeBy: none
+		sourceColumn: ISSUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d543d0f4-2ead-4cf6-bad5-9d3d401e95bf
+		summarizeBy: none
+		sourceColumn: DUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MAX_DUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5936c431-2e61-4b43-9269-e04434c6365b
+		summarizeBy: none
+		sourceColumn: MAX_DUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column BANK_REFERENCE_NUMBER
+		dataType: string
+		lineageTag: 1e719511-f14f-4ec2-b392-5b6d499f2ed5
+		summarizeBy: none
+		sourceColumn: BANK_REFERENCE_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOAN_STATUS
+		dataType: string
+		lineageTag: 19cbeb32-c664-4308-ad2d-a7f14bcc091e
+		summarizeBy: none
+		sourceColumn: LOAN_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_CONDITION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f597bbc-d0a1-4e03-8450-7bcf41cd3e65
+		summarizeBy: count
+		sourceColumn: LINE_CONDITION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RELATION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 9da654b1-3653-4af3-98da-ec217c6efb37
+		summarizeBy: none
+		sourceColumn: RELATION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_First/Subsequent Transaction' = ```
+			
+			    VAR First_Loan =
+			        CALCULATE (
+			            MIN ( FACT_DISBURSEMENTS[LOAN_ID] ),
+			            ALLEXCEPT ( FACT_DISBURSEMENTS, FACT_DISBURSEMENTS[CUSTOMER_ID] )
+			        )
+			    RETURN
+			        SWITCH (
+			            TRUE (),
+			            First_Loan = FACT_DISBURSEMENTS[LOAN_ID], "First Transaction",
+			            "Subsequent Transaction"
+			        )
+			```
+		lineageTag: 8034ce99-c516-498e-a209-718332e9fbde
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column INACTIVE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: ee637a1a-dada-44c5-94d0-6c0f1f08bfdd
+		summarizeBy: none
+		sourceColumn: INACTIVE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PROJECT_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 93d75943-610c-44db-ae5e-33603694147c
+		summarizeBy: none
+		sourceColumn: PROJECT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Last Payment Date' = ```
+			
+			    CALCULATE (
+			        MAX ( FACT_COLLECTIONS[PAYMENT_DATE] ),
+			        FILTER (
+			            FACT_COLLECTIONS,
+			            FACT_COLLECTIONS[LOAN_ID] = EARLIER ( FACT_DISBURSEMENTS[LOAN_ID] )
+			        )
+			    )
+			```
+		formatString: Short Date
+		lineageTag: 1e86d844-7e3f-474e-b922-a10bd7914456
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column DPD
+		dataType: int64
+		formatString: 0
+		lineageTag: bc900218-e2b6-41b6-bbfb-b859ee2d0c0f
+		summarizeBy: sum
+		sourceColumn: DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: fd00e98f-df91-46e3-b93f-96875557c976
+		summarizeBy: none
+		sourceColumn: LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAYS_PASSED
+		dataType: int64
+		formatString: 0
+		lineageTag: 31183e27-cd75-456e-83bc-4aced71b207e
+		summarizeBy: sum
+		sourceColumn: DAYS_PASSED
+
+		annotation SummarizationSetBy = Automatic
+
+	column PERCENTAGE_INTERCHANGE_CARD
+		dataType: double
+		lineageTag: 20b6cada-a3b7-4efe-96a2-3659731afd0d
+		summarizeBy: sum
+		sourceColumn: PERCENTAGE_INTERCHANGE_CARD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LAST_PAYMENT_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1b75bf10-2783-4518-a154-3645c2e37835
+		summarizeBy: none
+		sourceColumn: LAST_PAYMENT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column HAS_INVOICE
+		dataType: string
+		lineageTag: d1a9e332-2630-4d7a-b98b-a5fde30c3aaa
+		summarizeBy: none
+		sourceColumn: HAS_INVOICE
+
+		annotation SummarizationSetBy = Automatic
+
+	column EXCHANGE_RATE
+		dataType: double
+		lineageTag: aa626765-e9ba-4fe9-8cdb-30d1f06d0282
+		summarizeBy: sum
+		sourceColumn: EXCHANGE_RATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENT_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: ef394dad-bbb3-4559-84af-554c86349c2c
+		summarizeBy: none
+		sourceColumn: PAYMENT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column REFERENCE_NUMBER
+		dataType: string
+		lineageTag: 2b7c7ab6-c460-4226-a6f1-9e36621f8893
+		summarizeBy: none
+		sourceColumn: REFERENCE_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMISSION_GP
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9865f2c9-8c8c-443e-a69e-e47a2b19e3e0
+		summarizeBy: sum
+		sourceColumn: COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_COMMISSION_GP
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a01648ee-d42f-492e-855d-558a14b7a0f4
+		summarizeBy: sum
+		sourceColumn: VAT_COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOAN_STATUS_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 41fa3ffd-0ad7-4688-b36f-f2f13202df06
+		summarizeBy: none
+		sourceColumn: LOAN_STATUS_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AMEX_PAYMENT
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 153efc1b-3643-48f0-a72c-4f6e77a6a709
+		summarizeBy: none
+		sourceColumn: AMEX_PAYMENT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SETTLEMENT_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cbd7e7ca-263d-44d2-837e-4810598bd0ec
+		summarizeBy: none
+		sourceColumn: SETTLEMENT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ORDINARY_INTEREST_A1
+		dataType: double
+		lineageTag: c1d7f812-14b7-4182-950d-473dd5817d38
+		summarizeBy: sum
+		sourceColumn: ORDINARY_INTEREST_A1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VAT_ORDINARY_INTEREST_A1
+		dataType: double
+		lineageTag: 050fa4f7-5ab0-4aa8-9231-f4af3776cb7a
+		summarizeBy: sum
+		sourceColumn: VAT_ORDINARY_INTEREST_A1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CUSTOMER_ID_UNIFIED
+		dataType: int64
+		formatString: 0
+		lineageTag: df75bab1-1eb2-4b7f-a55c-1b2d43e46d91
+		summarizeBy: sum
+		sourceColumn: CUSTOMER_ID_UNIFIED
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FACT_DISBURSEMENTS = m
+		mode: import
+		queryGroup: FACTS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="FACT_DISBURSEMENTS",version=""]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(TableName,{{"HAS_INVOICE", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

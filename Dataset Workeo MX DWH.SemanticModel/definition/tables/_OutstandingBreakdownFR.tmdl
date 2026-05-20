@@ -1,0 +1,26 @@
+table _OutstandingBreakdownFR
+	lineageTag: e39963a6-ee5a-4b84-a977-0672780d4180
+
+	column MEASURE
+		lineageTag: 5dda37b1-80a0-49c6-9502-763157b073e6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MEASURE]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _OutstandingBreakdownFR = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "MEASURE", STRING,
+				    {
+				        {"Total"},
+				        {"Principal"},
+				        {"Interest"}
+				    }
+				)
+
+	annotation PBI_Id = 0533d039daea42daac36c05f2cfa907f
+

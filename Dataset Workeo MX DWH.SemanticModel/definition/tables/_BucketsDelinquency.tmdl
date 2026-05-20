@@ -1,0 +1,59 @@
+/// La tabla es usada en:
+/// Informe: Delinquency
+/// Hayfin Reports (Dynamic Delinquency)
+/// 
+/// Detalles Generales: Es la tabla usada para definir los buckets de delinquency y defaults basados en los dias de mora de un préstamo.
+/// 
+/// Fuente Principal: Datos especificados Power BI
+/// 
+/// Area Encargada de Actualizacion: Portfolio Intelligence
+/// 
+/// Periodicidad: Unica vez por definición de buckets
+table _BucketsDelinquency
+	lineageTag: 6efb623b-0f9d-4f8c-9b0e-abc2b55c41f9
+
+	column BUCKET
+		lineageTag: 1e9a15ee-5645-4959-b820-e1e29d3139cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [BUCKET]
+		sortByColumn: ORDER
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER
+		formatString: 0
+		lineageTag: 8810f3e5-901c-4099-9488-dd727032d133
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [ORDER]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _BucketsDelinquency = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "BUCKET", STRING,
+				    "ORDER", INTEGER,
+				    {
+				        {"Current", 1},
+				        {"1-30", 2},
+				        {"31-60", 3},
+				        {"61-90", 4},
+				        {"91-120", 5},
+				        {"121-150", 6},
+				        {"151-180", 7},
+				        {"181-210", 8},
+				        {"211-240", 9},
+				        {"241-270", 10},
+				        {"271-300", 11},
+				        {"301-330", 12},
+				        {"331-360", 13},
+				        {"> 360", 14}
+				    }
+				)
+
+	annotation PBI_Id = 2a694cdf900f4ab5b53b78547031423d
+

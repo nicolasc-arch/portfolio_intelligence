@@ -1,0 +1,2473 @@
+/// La tabla es usada en:
+/// Informe: En la gran mayoría de reportes
+/// 
+/// Detalles Generales: Tabla centralizada de las medidas usadas del conjunto de datos. Cuenta con sub carpetas con la siguiente información:
+/// •	Cashflow measures: Medidas usadas en el reporte de “Cashflow”
+/// •	Client Behaviour: Medidas que comprenden características del cliente y son usadas en diversos reportes, principalmente “Payment behaviour”.
+/// •	Client Measures: Medidas que analizan la captura de nuevos clientes a lo largo del tiempo es usada en varios reportes.
+/// •	Constraint measures: Medidas usadas como constantes con la finalidad de ser mostradas como valor único o calculadas para otras medidas.
+/// •	Credit lines Measures: Comprenden información de las líneas de crédito a nivel histórico.
+/// •	Dynamic Delinquency Measures: Son las medidas usadas en el reporte de Dynamic delinquency.
+/// •	Financial measures: Son las medidas usadas para el análisis del reporte de Financials.
+/// •	Origination Measures: Son las medidas usadas para el análisis del reporte de origination.
+/// •	Outstanding Measures: Las medidas del outstanding se encuentran en una gran cantidad de reportes y se encuentran de diferentes formas por las relaciones que actualmente el conjunto de datos. Es por esto que dependiendo el análisis de outstanding a nivel de cliente o de préstamo se deben usar medidas diferentes.
+/// •	Repayment Term Measures: Medidas usadas en el reporte de Hayfin Reports – informe repayment term. 
+/// •	Test Measures: Se guardan aca las medidas que se usaran de prueba durante algun nuevo desarrollo
+/// •	Usage Measures: Las medidas de usage son usados en diversos reportes. Sin embargo, principalmente se usa en el reporte de Usage.
+/// •	UW Measures: Las medidas aquí guardadas estan comprendidas en la información de Score para los clientes y apoyadas para el área de underwriting.
+/// 
+/// Fuente Principal: BLANK()
+/// 
+/// Area Encargada de Actualizacion: Portfolio Intelligence
+/// 
+/// Periodicidad: No aplica
+/// 
+/// Observación: Esta tabla busca centralizar la alta cantidad de medidas y organizarlas de forma estructura. Sin embargo, esta solucion se implementa despues de haber creado previamente unas. Es por esto que migrarlas a la tabla actual implicaría no solo cambiarlas de ubicación sino mapearlas en los informes de visualización.
+/// 
+table _MEASURES
+	lineageTag: bd46c3ac-f8d8-4c62-94a4-714cf4b9be9e
+
+	/// Definición: Medida de apoyo para el cambio de moneda que devuelve el resultado de la selección hecha por el usuario final de la moneda en la que quiere que se presente el reporte. Por Default MXN.
+	measure SelectedCurrency = ```
+			
+			    SELECTEDVALUE('_CurrencySelector'[Currency], "MXN")
+			```
+		displayFolder: Constraint Measures
+		lineageTag: 052f6f02-01d4-4bf6-9568-db2370931578
+
+	/// Definición: Medida de apoyo para el cambio de moneda que devuelve el resultado de la selección hecha por el usuario final del tipo de cambio en el que quiere que se presente el reporte. Por Default Reported - Event.
+	measure ExchangeSelected = ```
+			
+			    SELECTEDVALUE ( '_ExchangeType'[TYPE_EXCHANGE], "Reported Event" )
+			```
+		displayFolder: Constraint Measures
+		lineageTag: 338c4302-0101-46d5-bf77-a4b8db0156d3
+
+	/// Definición: Medida de apoyo para el cambio de moneda que genera genera la fecha de tipo de cambio cuando el tipo de cambio que se quiere tomar es restated closing, siempre que el día de hoy sea fin de mes tomará la fecha de hoy, de lo contrario tomará la fecha de cierre del mes inmediatamente anterior al actual.
+	measure ExchangeDate = ```
+			
+			    IF ( TODAY () = EOMONTH ( TODAY (), 0 ), TODAY (), EOMONTH ( TODAY (), -1 ) )
+			```
+		formatString: General Date
+		displayFolder: Constraint Measures
+		lineageTag: 8ba2f31b-bac3-49a1-a078-079b532b499a
+
+	/// Definición: Medida de apoyo para las demás medidas, que devuelve la fecha máxima seleccionada en un reporte.
+	measure 'Threshold Date' = ```
+			
+			    VAR Latest_Date = 
+			        LASTDATE ( _DateDimension[Date] )
+			    RETURN
+			    SWITCH(
+			        TRUE(),
+			            Latest_Date < TODAY(), Latest_Date, 
+			        TODAY()
+			    )
+			```
+		formatString: Short Date
+		displayFolder: Constraint Measures
+		lineageTag: ec48259b-6b36-4782-b4dd-c2524d4bd518
+
+	/// Descripción: Medida de cambio de moneda para todas las medidas adyacentes que deriven de la tabla Historical Balances.
+	measure 'FX Balances Snapshot' = ```
+			
+			VAR OriginalCurrency =
+			    MAX ( BALANCES_SNAPSHOT[CURRENCY] )
+			
+			VAR ExchangeRate =
+			    MAX ( BALANCES_SNAPSHOT[EXCHANGE_RATE] )
+			
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [SelectedCurrency] = OriginalCurrency, 1,
+			        [SelectedCurrency] = "USD" && OriginalCurrency = "MXN", 1 / ExchangeRate,
+			        [SelectedCurrency] = "MXN" && OriginalCurrency = "USD", ExchangeRate,
+			        1
+			    )
+			
+			```
+		displayFolder: FX
+		lineageTag: 8f967d98-d243-4821-84f4-600584f727df
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Descripción: Medida de cambio de moneda para todas las medidas adyacentes que deriven de la tabla _DISBURSEMENTS.
+	measure 'FX Disbursements' = ```
+			
+			VAR OriginalCurrency =
+			    MAX ( FACT_DISBURSEMENTS[CURRENCY] )
+			
+			VAR ExchangeRate =
+			    MAX ( FACT_DISBURSEMENTS[EXCHANGE_RATE] )
+			
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [SelectedCurrency] = OriginalCurrency, 1,
+			        [SelectedCurrency] = "USD" && OriginalCurrency = "MXN", 1 / ExchangeRate,
+			        [SelectedCurrency] = "MXN" && OriginalCurrency = "USD", ExchangeRate,
+			        1
+			    )
+			
+			```
+		displayFolder: FX
+		lineageTag: 836dea47-b583-488d-8277-269603c7e0cd
+
+	/// Descripción: Medida de cambio de moneda para todas las medidas adyacentes que deriven de la tabla _COLLECTION.
+	measure 'FX Collections' = ```
+			
+			VAR OriginalCurrency =
+			    MAX ( FACT_COLLECTIONS[CURRENCY] )
+			
+			VAR ExchangeRate =
+			    MAX ( FACT_COLLECTIONS[EXCHANGE_RATE] )
+			
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [SelectedCurrency] = OriginalCurrency, 1,
+			        [SelectedCurrency] = "USD" && OriginalCurrency = "MXN", 1 / ExchangeRate,
+			        [SelectedCurrency] = "MXN" && OriginalCurrency = "USD", ExchangeRate,
+			        1
+			    )
+			
+			```
+		displayFolder: FX
+		lineageTag: 49ce6ab1-cd46-47c0-8e86-86272f541b89
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Descripción: Medida de cambio de moneda para todas las medidas adyacentes que deriven de la tabla _BALANCES.
+	measure 'FX Balances' = ```
+			
+			VAR OriginalCurrency =
+			    MAX ( FACT_BALANCES[CURRENCY] )
+			
+			VAR ExchangeRate =
+			    MAX ( FACT_BALANCES[EXCHANGE_RATE] )
+			
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [SelectedCurrency] = OriginalCurrency, 1,
+			        [SelectedCurrency] = "USD" && OriginalCurrency = "MXN", 1 / ExchangeRate,
+			        [SelectedCurrency] = "MXN" && OriginalCurrency = "USD", ExchangeRate,
+			        1
+			    )
+			
+			```
+		displayFolder: FX
+		lineageTag: 8827888b-4882-496e-8937-59d5213889fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que calcula el monto a provisionar para cada mes.
+	measure 'P Provisions' = ```
+			
+			    VAR OutsLastBucket =
+			        CALCULATE (
+			            [FR Outstanding],
+			            USERELATIONSHIP ( _OrdFr[Order], 'BALANCES_SNAPSHOT'[_Point in Time Order] )
+			        )
+			    RETURN 
+			        SWITCH (
+			            TRUE (),
+			            MAXX ( _OrdFr, _OrdFr[Buckets Flow Rates] )
+			                IN {
+			                    "Current",
+			                    "1 - 30",
+			                    "31 - 60",
+			                    "61 - 90",
+			                    "91 - 120",
+			                    "121 - 150",
+			                    "151 - 180",
+			                    "> 180"
+			                }, [FR Portfolio Prob of Default] * OutsLastBucket,
+			            BLANK ()
+			        )
+			```
+		displayFolder: Provisions Measures\Provisions Measures
+		lineageTag: d6276b66-78a4-4db0-88ed-33f09b4b12fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que calcula la diferencia en las provisones del mes actual respecto al mes pasado.
+	measure 'P Provision Movement' = ```
+			
+			    VAR ProvisionAP =
+			        CALCULATE (
+			            [P Provisions],
+			            _DateDimension[Date] = MAX ( _DateDimension[Date] )
+			        )
+			    VAR ProvisionLP =
+			        CALCULATE (
+			            [P Provisions],
+			            _DateDimension[Date] = EOMONTH ( MAX ( _DateDimension[Date] ), -1 )
+			        )
+			    RETURN
+			        ProvisionAP - ProvisionLP
+			```
+		displayFolder: Provisions Measures\Provisions Measures
+		lineageTag: 6c7404e8-0c99-4d49-943b-cfef2e99b27d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que devuelve el porcentaje del outstanding que está cubierto por las provisiones.
+	measure 'P Provision Coverage Ratio' = ```
+			
+			    VAR Outstanding =
+			        CALCULATE (
+			            SUMX ( '_OutstandingBreakdownFR', [FR Outstanding] ),
+			            _DateDimension[Date] = MAX ( _DateDimension[Date] )
+			        )
+			    RETURN
+			        DIVIDE ( [P Net Provision Current Month], Outstanding, 0 )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Provisions Measures\Provisions Measures
+		lineageTag: 84523974-e77c-47ba-a6fe-62c801c202db
+
+	/// Definición: Medida que calcula la provisión Neta que debería hacerse para el mes actual después de tener en cuenta la provisión de los meses pasados.
+	measure 'P Net Provision Current Month' = ```
+			
+			    CALCULATE (
+			        SUMX ( VALUES ( '_OrdFr'[Order] ), [P Provisions] ),
+			        _DateDimension[Date] = MAX ( _DateDimension[Date] ),
+			        '_OrdFr'[Buckets Flow Rates]
+			            IN {
+			                "1 - 30",
+			                "31 - 60",
+			                "61 - 90",
+			                "91 - 120",
+			                "121 - 150",
+			                "151 - 180",
+			                "> 180"
+			            }
+			    )
+			```
+		displayFolder: Provisions Measures\Provisions Measures
+		lineageTag: 24b61fe1-f3cf-44ab-833a-51681c4f061a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que calcula la variación de las provisiones netas del mes actual respecto al mes pasado.
+	measure 'P Change in Provisions' = ```
+			
+			    CALCULATE ( 
+			        SUMX ( 
+			            VALUES ( '_OrdFr'[Buckets Flow Rates] ) , 
+			            [P Provision Movement] 
+			        ), 
+			        _DateDimension[Date] = MAX(_DateDimension[Date] )
+			    )
+			```
+		displayFolder: Provisions Measures\Provisions Measures
+		lineageTag: 3fdbfea5-8582-41a6-ac09-96c61a484195
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que calcula el outstanding total para cada bucket en cada periodo.
+	measure 'FR Total Outstanding' = ```
+			
+			
+			VAR FechaCorte = MAX('_DateDimension'[Date])
+			-- Identificamos en qué bucket estamos (1 al 8)
+			VAR BucketOrden = SELECTEDVALUE('_OrdFr'[ORDER])
+			
+			VAR POuts =
+			    CALCULATE(
+			        SUMX (
+			            'BALANCES_SNAPSHOT',
+			            IF(
+			                BucketOrden <= 4,
+			                -- Lógica para buckets 1, 2, 3 y 4 (Originales)
+			                (
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_PRINCIPAL] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_INTEREST_A] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_INTEREST_B] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_COMMISSION_GP] +
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_PAST_DUE_INTEREST] +
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_INTEREST_A] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_INTEREST_B] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_COMMISSION_GP] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_PAST_DUE_INTEREST]
+			                ),
+			                -- Lógica para buckets 5, 6, 7 y 8 (Capped 90)
+			                (
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_PRINCIPAL] +                    
+			                    'BALANCES_SNAPSHOT'[INT_A_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[INT_B_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[COMM_GP_90DPD] +
+			                    'BALANCES_SNAPSHOT'[PAST_DUE_INT_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[VAT_INT_A_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[VAT_INT_B_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[VAT_COMM_GP_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[VAT_PAST_DUE_INT_90DPD]
+			                )
+			            ) * [FX Balances Snapshot]
+			        ),
+			
+			        -- Aseguramos consistencia de fecha
+			        KEEPFILTERS('BALANCES_SNAPSHOT'[PERIOD_DATE] = FechaCorte)
+			    )
+			
+			RETURN
+			    IF( POuts = 0, BLANK(), POuts )
+			```
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 8b6a6dde-3784-4a82-868e-954a937bd283
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que devuelve el tipo de outstanding seleccionado por el ususario final para generar las medidas.
+	measure 'FR Receivables Selected Name' = SELECTEDVALUE('FR_Slicer_Table'[Concepto])
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: b315ebed-1dc3-4a58-ba52-ece74c43473e
+
+	/// Definición: Medida que calcula la probabilidad de default como la multiplicación de las tasas de flow rate promedio en los ultimos meses por unos ponderadores definidos por negocio (weighting Factor recupero esperado en los préstamos con mora de < 180 días, Lose weighting Factor recupero esperado en los préstamos con mora de >180 días).
+	measure 'FR Probability of Default' = ```
+			
+			    VAR CurrentBucket =
+			        SELECTEDVALUE ( '_OrdFr'[Order] )
+			    RETURN
+			        PRODUCTX (
+			            FILTER ( ALL ( '_OrdFr' ), '_OrdFr'[Order] >= CurrentBucket ),
+			            [FR Average Flow Rates 12M]
+			        ) 
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: d396bf0b-c53e-4da4-9a18-71b8bc9f281c
+
+	/// Definición: Medida que calcula el outstanding de capital para cada bucket en cada periodo.
+	measure 'FR Principal Outstanding' =
+			
+			VAR POuts =
+			    CALCULATE(
+			        SUMX (
+			            'BALANCES_SNAPSHOT',
+			            'BALANCES_SNAPSHOT'[OUTSTANDING_PRINCIPAL] * [FX Balances Snapshot]
+			        ),
+			        'BALANCES_SNAPSHOT'[PERIOD_DATE] = MAX(_DateDimension[Date])
+			        )
+			RETURN
+			    SWITCH ( TRUE (), POuts = 0, BLANK (), POuts )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 7b128f3a-4c5c-4c7a-8e1b-59c5dd6b1a0e
+
+	/// Definición: Medida que devuelve el oustanding por buckets según el tipo de outstanding que el usuario final seleccione.
+	measure 'FR Outstanding' = ```
+			
+			    SWITCH (
+			        [FR Receivables Selected Name],
+			            "Total", [FR Total Outstanding],
+			            "Principal", [FR Principal Outstanding],
+			            "Interest", [FR Interest Outstanding],
+			            "Taxes", [FR Taxes Outstanding]
+			    )
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 1756024c-cd67-443d-826b-4859cbd78e2e
+
+	/// Definición: Medida que calcula el outstanding de los intereses para cada bucket en cada periodo.
+	measure 'FR Interest Outstanding' = ```
+			
+			VAR FechaCorte = MAX('_DateDimension'[Date])
+			-- Identificamos en qué bucket estamos (1 al 8)
+			VAR BucketOrden = SELECTEDVALUE('_OrdFr'[ORDER])
+			
+			VAR POuts =
+			    CALCULATE(
+			        SUMX (
+			            'BALANCES_SNAPSHOT',
+			            IF(
+			                BucketOrden <= 4,
+			                -- Lógica para buckets 1, 2, 3 y 4 (Originales)
+			                (
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_INTEREST_A] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_INTEREST_B] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_COMMISSION_GP] +                     
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_PAST_DUE_INTEREST]
+			                ),
+			                -- Lógica para buckets 5, 6, 7 y 8 (Capped 90)
+			                (
+			                    'BALANCES_SNAPSHOT'[INT_A_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[INT_B_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[COMM_GP_90DPD] +
+			                    'BALANCES_SNAPSHOT'[PAST_DUE_INT_90DPD]
+			                )
+			            ) * [FX Balances Snapshot]
+			        ),
+			       
+			        -- Aseguramos consistencia de fecha
+			        KEEPFILTERS('BALANCES_SNAPSHOT'[PERIOD_DATE] = FechaCorte)
+			    )
+			
+			RETURN
+			    IF( POuts = 0, BLANK(), POuts )
+			```
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: ed5dd04f-f906-4455-9c45-4552965aa705
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que calcula el porcentaje del outstanding del mes pasado que estaba en el bucket pasado y que ahora a pasado a estar en mora para el mes actual en el siguiente bucket.
+	measure 'FR Flow Rates' = ```
+			
+			VAR SelectedDate = MAX(_DateDimension[Date])
+			VAR PreviousMonthEnd = EOMONTH(SelectedDate, -1)
+			VAR BucketActual = SELECTEDVALUE('BALANCES_SNAPSHOT'[_Point in Time Order])
+			
+			-- Saldo actual (Numerador)
+			VAR MoraActualProjected =
+			    CALCULATE(
+			        [FR Outstanding],
+			        REMOVEFILTERS(_DateDimension),
+			        _DateDimension[Date] = SelectedDate,
+			        USERELATIONSHIP(_OrdFr[ORDER], 'BALANCES_SNAPSHOT'[_Actual_Order_Minus_1])
+			    )
+			
+			-- Saldo bucket anterior al cierre del mes pasado (Denominador)
+			VAR MoraMesPasado =
+			    CALCULATE(
+			        [FR Outstanding],
+			        REMOVEFILTERS(_DateDimension),
+			        _DateDimension[Date] = PreviousMonthEnd,
+			        USERELATIONSHIP( _OrdFr[ORDER], 'BALANCES_SNAPSHOT'[_Point in Time Order] )
+			    )
+			
+			-- Lógica de división personalizada
+			VAR CustomFlowRate = 
+			    SWITCH( TRUE(),
+			        -- Caso 1: Ambos vacíos -> VACÍO
+			        ISBLANK(MoraActualProjected) && ISBLANK(MoraMesPasado), BLANK(),
+			        
+			        -- Caso 2: Numerador vacío / Denominador con número -> 0
+			        ISBLANK(MoraActualProjected) && NOT ISBLANK(MoraMesPasado), 0,
+			        
+			        -- Caso 3: División normal (Maneja división por 0 automática con DIVIDE)
+			        DIVIDE(MoraActualProjected, MoraMesPasado)
+			    )
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        BucketActual = 8, 1,
+			        ISBLANK(CustomFlowRate), BLANK(),
+			        CustomFlowRate >= 0 && CustomFlowRate <= 1, CustomFlowRate,
+			        1
+			    )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 435e095a-6c67-48a9-be13-ee203bedeab6
+
+	/// Definición: Medida que calcula el promedio en los últimos 12 meses con dato de las tasa de flow rates para cada bucket.
+	measure 'FR Average Flow Rates 12M' = ```
+			
+			    VAR Avg12M =
+			        CALCULATE (
+			            [FR Average Flow Rates],
+			            DATESINPERIOD ( _DateDimension[Date], MAX ( _DateDimension[Date] ), -12, MONTH )
+			        )
+			    RETURN
+			        SWITCH ( TRUE (), Avg12M = 0, BLANK (), Avg12M )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 47f88380-bbc2-45b4-a502-f4c7ac5965f0
+
+	/// Definición: Medida que calcula el promedio de los valores de Flow Rates en cada bucket.
+	/// 
+	measure 'FR Average Flow Rates' = ```
+			
+			    AVERAGEX (
+			        CROSSJOIN (
+			            VALUES ( _OrdFr[BUCKETS FLOW RATES] ),
+			            VALUES ( _DateDimension[Period] )
+			        ),
+			        [FR Flow Rates]
+			    )
+			```
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: e9d9d8fe-e4b3-4538-851c-bc100757033f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Definición: Medida que devuelve el tipo de rentabilidad que el ususario final desea ver.
+	measure 'P Selected Measure' = ```
+			
+			    SELECTEDVALUE ( '_ProfitabilityMeasures'[Measure] )
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 2e8e5b4a-4d4d-4d6e-a3b3-9728c9d76cbb
+
+	/// Definición: Medida que calcula el promedio de los revenues recibidos por cliente.
+	measure 'P Average Profit' = ```
+			
+			    AVERAGEX ( DIM_LOAN, [P Revenue] )
+			```
+		formatString: #,0.00
+		displayFolder: Profitability Measures
+		lineageTag: e62aaf6f-f23f-4976-8918-364a5a64ed01
+
+	/// Definición: Medida que calcula el revenue según el tipo de revenue que seleccione el usuario final.
+	measure 'P Revenue' = ```
+			
+			    SWITCH (
+			        [P Selected Measure],
+			            "Total", CALCULATE ( [C Total Interest Revenue] + [C Total Interchange Revenue] ),
+			            "Interest", CALCULATE ( [C Total Interest Revenue] ),
+			            "Interchange", CALCULATE ( [C Total Interchange Revenue] )
+			    )
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Profitability Measures
+		lineageTag: 9e350cb0-8679-48d7-9a99-fe443c47205e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Definición: Medida que calcula el saldo a capital en cada momento del tiempo para cada transacción.
+	measure 'O Outstanding' = ```
+			
+			
+			VAR Currentmonth =
+			    SWITCH (
+			            TRUE (),
+			            MAXX ( _DateDimension, _DateDimension[Date] )
+			                < EOMONTH ( TODAY (), -1 ) + 1, EOMONTH ( MAX ( _DateDimension[Date] ), 0 ),
+			            MAXX ( _DateDimension, _DateDimension[Date] ) >= TODAY (),
+			                IF (
+			                    ISBLANK ( MAXX ( ALL ( DIM_EXCHANGE_RATE ), DIM_EXCHANGE_RATE[Date] ) ),
+			                    TODAY () - 1,
+			                    MAXX ( ALL ( DIM_EXCHANGE_RATE ), DIM_EXCHANGE_RATE[Date] )
+			                ),
+			            MAXX ( _DateDimension, _DateDimension[Date] )
+			        )
+			
+			VAR Disbursements =
+			    CALCULATE (
+			        SUMX (
+			            FACT_DISBURSEMENTS,
+			            FACT_DISBURSEMENTS[AMOUNT] * 
+			                IF (
+			                    [ExchangeSelected] = "Reported Event",
+			                    IF (
+			                        ISBLANK (
+			                            LOOKUPVALUE (
+			                                'DIM_EXCHANGE_RATE'[Value],
+			                                'DIM_EXCHANGE_RATE'[Date], CurrentMonth,
+			                                'DIM_EXCHANGE_RATE'[From], 'FACT_DISBURSEMENTS'[CURRENCY],
+			                                'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                            )
+			                        ),
+			                        1,
+			                        LOOKUPVALUE (
+			                            'DIM_EXCHANGE_RATE'[Value],
+			                            'DIM_EXCHANGE_RATE'[Date], CurrentMonth,
+			                            'DIM_EXCHANGE_RATE'[From], 'FACT_DISBURSEMENTS'[CURRENCY],
+			                            'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                        )
+			                    ),
+			                    IF (
+			                        ISBLANK (
+			                            LOOKUPVALUE (
+			                                'DIM_EXCHANGE_RATE'[Value],
+			                                'DIM_EXCHANGE_RATE'[Date], [ExchangeDate],
+			                                'DIM_EXCHANGE_RATE'[From], 'FACT_DISBURSEMENTS'[CURRENCY],
+			                                'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                            )
+			                        ),
+			                        1,
+			                        LOOKUPVALUE (
+			                            'DIM_EXCHANGE_RATE'[Value],
+			                            'DIM_EXCHANGE_RATE'[Date], [ExchangeDate],
+			                            'DIM_EXCHANGE_RATE'[From], 'FACT_DISBURSEMENTS'[CURRENCY],
+			                            'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                        )
+			                    )
+			                )
+			        ),
+			        FILTER (
+			            ALL ( _DateDimension ),
+			            _DateDimension[Date] <= MAX ( _DateDimension[Date] )
+			        )
+			    )
+			VAR Payments =
+			CALCULATE(
+			    CALCULATE (
+			        SUMX (
+			            'FACT_COLLECTIONS',
+			            'FACT_COLLECTIONS'[PRINCIPAL]
+			                * IF (
+			                    [ExchangeSelected] = "Reported Event",
+			                    IF (
+			                        ISBLANK (
+			                            LOOKUPVALUE (
+			                                'DIM_EXCHANGE_RATE'[Value],
+			                                'DIM_EXCHANGE_RATE'[Date], CurrentMonth,
+			                                'DIM_EXCHANGE_RATE'[From], 'FACT_COLLECTIONS'[CURRENCY],
+			                                'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                            )
+			                        ),
+			                        1,
+			                        LOOKUPVALUE (
+			                            'DIM_EXCHANGE_RATE'[Value],
+			                            'DIM_EXCHANGE_RATE'[Date], CurrentMonth,
+			                            'DIM_EXCHANGE_RATE'[From], 'FACT_COLLECTIONS'[CURRENCY],
+			                            'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                        )
+			                    ),
+			                    IF (
+			                        ISBLANK (
+			                            LOOKUPVALUE (
+			                                'DIM_EXCHANGE_RATE'[Value],
+			                                'DIM_EXCHANGE_RATE'[Date], [ExchangeDate],
+			                                'DIM_EXCHANGE_RATE'[From], 'FACT_COLLECTIONS'[CURRENCY],
+			                                'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                            )
+			                        ),
+			                        1,
+			                        LOOKUPVALUE (
+			                            'DIM_EXCHANGE_RATE'[Value],
+			                            'DIM_EXCHANGE_RATE'[Date], [ExchangeDate],
+			                            'DIM_EXCHANGE_RATE'[From], 'FACT_COLLECTIONS'[CURRENCY],
+			                            'DIM_EXCHANGE_RATE'[To], [SelectedCurrency]
+			                        )
+			                    )
+			                )
+			        ),
+			        REMOVEFILTERS('FACT_COLLECTIONS'[PAYMENT_DATE]),
+			        REMOVEFILTERS('FACT_COLLECTIONS'[ISSUE_DATE]),
+			        FILTER (
+			            ALL ( _DateDimension[Date] ),
+			            _DateDimension[Date] <= MAX ( _DateDimension[Date] )
+			        )
+			    )
+			)
+			RETURN
+			    SWITCH (
+			        TRUE(),
+			        ISBLANK(Disbursements - Payments), 0,
+			        Disbursements - Payments < 0, 0,
+			        Disbursements - Payments
+			    )
+			
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Other Outstanding Measures
+		lineageTag: 16848bb8-a0fa-4042-99b5-eae02f5653dd
+
+	/// Definición: Medida que devuelve el concepto seleccionado por el cliente final, en cada uno de los reportes que tienen aperturas.
+	measure SelectedMeasure = ```
+			
+			    SELECTEDVALUE ( '_MeasureSelector'[MEASURE])
+			```
+		displayFolder: Constraint Measures
+		lineageTag: ab27676e-9e92-430e-9921-f09e540a99ab
+
+	/// Definición: Medida que calcula el valor del monto desembolsado en la tabla de desembolso con tipo de cambio de la tabla de desembolsos.
+	/// Use: Delinquency Summary
+	measure 'Write Off' = ```
+			
+			VAR SeleccionSlicer = SELECTEDVALUE('_OutstandingBreakdown'[Outstanding Breakdown Fields])
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Definimos la "Fecha de Corte"
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        SWITCH(
+			            TRUE(),
+			            SeleccionSlicer = NAMEOF([Interest A Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_INTEREST_A],
+			            SeleccionSlicer = NAMEOF([Interest B Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_INTEREST_B],
+			            SeleccionSlicer = NAMEOF([Interest Past Due Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_PAST_DUE_INTEREST],
+			            SeleccionSlicer = NAMEOF([Principal Outstanding Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_PRINCIPAL],
+			            SeleccionSlicer = NAMEOF([GP Fee Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_COMMISSION_GP],
+			            SeleccionSlicer = NAMEOF([Taxes Receivables Dynamic EOM/PIT]), 
+			                (FACT_BALANCES[OUTSTANDING_VAT_INTEREST_A] + 
+			                 FACT_BALANCES[OUTSTANDING_VAT_INTEREST_B] + 
+			                 FACT_BALANCES[OUTSTANDING_VAT_PAST_DUE_INTEREST] + 
+			                 FACT_BALANCES[OUTSTANDING_VAT_COMMISSION_GP]),
+			            FACT_BALANCES[TOTAL_OUTSTANDING]
+			        ) * [FX Balances]
+			    ),
+			    -- Filtro de Estatus
+			    FACT_BALANCES[LOAN_STATUS] = "WO",
+			    
+			    -- Forzamos a que sea SOLAMENTE el día de corte para evitar acumulados
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de la dimensión de fecha para que mande la FechaCorte
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Other Outstanding Measures
+		lineageTag: 58c0d281-3b3c-4127-92c0-8f91efcf486c
+
+	measure 'FR Portfolio Prob of Default' = ```
+			
+			    CALCULATE (
+			        [FR Probability of Default],
+			        ALL ( DIM_CUSTOMER[CUSTOMER_NAME] )
+			    )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 7e417cd3-64c2-4caa-941d-4cb8f2b682a5
+
+	measure 'P Sum APR' = ```
+			
+			    SWITCH (
+			        [P Selected Measure],
+			        "Total", [P Sum_Total by Client],
+			        "Interest", [P Sum_Interest],
+			        "Interchange", [P Sum_Interchange]
+			    )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Profitability Measures
+		lineageTag: 25766a75-965c-4457-bbc3-faadc593b8e3
+
+	measure 'P APR by Client' = ```
+			
+			    SWITCH (
+			        [P Selected Measure],
+			        "Total", [P APR_Total],
+			        "Interest", [P APR_Interest],
+			        "Interchange", [P APR_Interest]
+			    )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Profitability Measures
+		lineageTag: c1b42363-19a9-42b3-ad7b-9671e1dea2a1
+
+	measure 'P APR_Interchange' = ```
+			
+			    VAR Proportion = 
+			        DIVIDE (
+			            MAX ( _Profitability[Settlement] ), 
+			            CALCULATE (
+			                SUM ( _Profitability[Settlement] ),
+			                FILTER (
+			                    ALLSELECTED ( _Profitability ), 
+			                    _Profitability[CUSTOMER_ID] = MAX ( _Profitability[CUSTOMER_ID] )
+			                )
+			            )
+			        )
+			    RETURN
+			        MAX ( _Profitability[TNA interchange] ) * Proportion
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 217f5824-1a2f-40c0-85f0-bba2dc5cdaa2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P APR_Interest' = ```
+			
+			    VAR Proportion = 
+			        DIVIDE (
+			            MAX ( _Profitability[Settlement] ), 
+			            CALCULATE (
+			                SUM ( _Profitability[Settlement] ),
+			                FILTER (
+			                    ALLSELECTED ( _Profitability ), 
+			                    _Profitability[CUSTOMER_ID] = MAX ( _Profitability[CUSTOMER_ID] )
+			                )
+			            )
+			        )
+			    RETURN
+			        MAX ( _Profitability[TNA interest] ) * Proportion
+			```
+		displayFolder: Profitability Measures
+		lineageTag: a725d73f-a7eb-44f2-a0f7-4b9bd6eebfcc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P APR_Total' = ```
+			
+			    VAR Proportion = 
+			        DIVIDE (
+			            MAX ( _Profitability[Settlement] ), 
+			            CALCULATE (
+			                SUM ( _Profitability[Settlement] ),
+			                FILTER (
+			                    ALLSELECTED ( _Profitability ), 
+			                    _Profitability[CUSTOMER_ID] = MAX ( _Profitability[CUSTOMER_ID] )
+			                )
+			            )
+			        )
+			    RETURN
+			        MAX ( _Profitability[TNA] ) * Proportion
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 2d17417a-c6e8-4260-84a4-4225e699b37b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P Average APR' = ```
+			
+			    SWITCH (
+			        [P Selected Measure],
+			        "Total", [P Avg_Total],
+			        "Interest", [P Avg_Interest],
+			        "Interchange", [P Avg_Interchange]
+			    )
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Profitability Measures
+		lineageTag: 0f7f03bc-53cb-4599-872e-e34c2a169514
+
+	measure 'P Avg_Interchange' = ```
+			
+			    AVERAGEX(_Profitability, [P APR_Interchange])
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 1fc78c3c-fdc6-4775-a70d-6cee6934f218
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P Avg_Interest' = ```
+			
+			    AVERAGEX(_Profitability, [P APR_Interest])
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 08c6239c-312e-40e2-821b-15001bf80275
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P Avg_Total' = ```
+			
+			    AVERAGEX(_Profitability, [P APR_Total])
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 2b76497c-b335-4ae1-9cb3-025e01adc632
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P Sum_Interchange' = ```
+			
+			    SUMX(_Profitability, [P APR_Interchange])
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 3221e10e-514a-40e2-b9e7-3674b63a9baa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P Sum_Interest' = ```
+			
+			    SUMX(_Profitability, [P APR_Interest])
+			```
+		displayFolder: Profitability Measures
+		lineageTag: 44cb9d9d-aee1-4990-afaa-f9534b4cdb9c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'P Sum_Total by Client' = ```
+			
+			    SUMX(_Profitability, [P APR_Total])
+			```
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		displayFolder: Profitability Measures
+		lineageTag: a76c475a-f993-4852-b5ac-d0d92220b3ad
+
+	measure 'P APR by Loan' = ```
+			
+			    SWITCH (
+			        [P Selected Measure],
+			        "Total", MAX ( _Profitability[TNA] ),
+			        "Interest", MAX ( _Profitability[TNA interest] ),
+			        "Interchange", MAX ( _Profitability[TNA interchange] )
+			    )
+			```
+		formatString: 0\ %;-0\ %;0\ %
+		displayFolder: Profitability Measures
+		lineageTag: ea756ed8-a32c-42fd-89d3-a48b2c96b044
+
+	measure Currentmonth = ```
+			
+			VAR SelectedDate = MAX(_DateDimension[Date])
+			--VAR Currentmonth =
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        SelectedDate < DATE(YEAR(TODAY()), MONTH(TODAY()), 1),
+			            EOMONTH(SelectedDate, 0),
+			        SelectedDate >= TODAY(),
+			            COALESCE(
+			                CALCULATE(MAX(DIM_EXCHANGE_RATE[Date]), REMOVEFILTERS(DIM_EXCHANGE_RATE)),
+			                TODAY() - 1
+			            ),
+			        SelectedDate
+			  )
+			
+			```
+		formatString: General Date
+		displayFolder: FX
+		lineageTag: 112c7679-6f8d-4af4-bb77-037b00e8ee3a
+
+	measure FilterRandomCustomerTransactions = ```
+			
+			VAR RandomCustomer =
+			    CALCULATE( [RandomCustomerTransactions], ALL( FACT_DISBURSEMENTS ) )
+			VAR LastMonthStart = EOMONTH(TODAY(), -2) + 1
+			VAR LastMonthEnd   = EOMONTH(TODAY(), -1)
+			RETURN
+			    IF(
+			        SELECTEDVALUE( FACT_DISBURSEMENTS[CUSTOMER_ID] ) = RandomCustomer && 
+			        SELECTEDVALUE( FACT_DISBURSEMENTS[ISSUE_DATE] ) >= LastMonthStart && 
+			        SELECTEDVALUE( FACT_DISBURSEMENTS[ISSUE_DATE] ) <= LastMonthEnd,
+			        1,
+			        0
+			    )
+			```
+		formatString: 0
+		displayFolder: Amex
+		lineageTag: 36c2eac4-29af-47ff-a48a-eb5a43262bed
+
+	measure RandomCustomerTransactions = ```
+			
+			VAR LastMonthStart = EOMONTH(TODAY(), -2) + 1
+			VAR LastMonthEnd   = EOMONTH(TODAY(), -1)
+			
+			VAR Customers =
+			    SELECTCOLUMNS(
+			        CALCULATETABLE(
+			            VALUES( FACT_DISBURSEMENTS[CUSTOMER_ID] ),
+			            FACT_DISBURSEMENTS[ISSUE_DATE] >= LastMonthStart,
+			            FACT_DISBURSEMENTS[ISSUE_DATE] <= LastMonthEnd
+			        ),
+			        "Customer", FACT_DISBURSEMENTS[CUSTOMER_ID]
+			    )
+			
+			VAR Ranked =
+			    ADDCOLUMNS(
+			        Customers,
+			        "RowNum", RANKX(Customers, [Customer],, ASC)
+			    )
+			
+			VAR TotalCustomers = COUNTROWS(Customers)
+			
+			VAR Pick =
+			    MOD( [RandomIndex], TotalCustomers ) + 1
+			
+			VAR ResultCustomer =
+			    MAXX( FILTER(Ranked, [RowNum] = Pick), [Customer] )
+			
+			RETURN
+			ResultCustomer
+			
+			```
+		formatString: 0
+		displayFolder: Amex
+		lineageTag: 87558d41-7231-4e3a-9b09-180441100912
+
+	measure RandomIndex = ```
+			
+			MOD( 
+			    ABS( 
+			        CONVERT( 
+			            VALUE( FORMAT( NOW(), "yyyMMddHHmmss" ) ), 
+			        INTEGER ) 
+			    ), 
+			    999999
+			) + 1
+			
+			```
+		formatString: 0
+		displayFolder: Amex
+		lineageTag: 7e456ed7-b105-4fdf-b855-b5d488ee14a8
+
+	measure LastMonthLabel = ```
+			
+			VAR LastMonthDate = EOMONTH(TODAY(), -1)
+			RETURN
+			FORMAT(LastMonthDate, "MMMM yyyy", "en-US")
+			
+			
+			```
+		displayFolder: Amex
+		lineageTag: 31bad572-3b36-4fd5-ac11-d1dfd89013a1
+
+	measure RandomCustomerName =
+			
+			VAR CustomerID = [RandomCustomerTransactions]
+			RETURN
+			    LOOKUPVALUE(
+			        DIM_CUSTOMER[CUSTOMER_NAME],
+			        DIM_CUSTOMER[CUSTOMER_ID], CustomerID
+			    )
+		displayFolder: Amex
+		lineageTag: b4a7157a-ae04-4d67-9706-90fec2a93fd3
+
+	measure 'Show Only Max Date' =
+			
+			VAR MaxSelectedDate =
+			    MAX ( _DateDimension[Date] )
+			RETURN
+			    IF (
+			        MAX ( FACT_BALANCES[PERIOD_DATE] ) = MaxSelectedDate,
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: Outstanding Measures\Other Outstanding Measures
+		lineageTag: 35c78eff-549d-4f08-98de-51ae652a8e42
+
+	measure 'B FX Total Outstanding' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[TOTAL_OUTSTANDING] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[TOTAL_OUTSTANDING]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 08d46803-d5d2-4839-ad9c-f802419df400
+
+	measure 'B FX Outstanding Principal' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_PRINCIPAL] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_PRINCIPAL]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 48717a3c-710c-474d-aabc-0c7c411d179d
+
+	measure 'B FX Outstanding Interest A' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_INTEREST_A] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_INTEREST_A]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 421baddf-533c-4ec4-a08e-696c6a21aeec
+
+	measure 'D FX Amount' =
+			
+			CALCULATE (
+			    SUMX( FACT_DISBURSEMENTS, FACT_DISBURSEMENTS[AMOUNT] * [FX Disbursements] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Disbursements Measures
+		lineageTag: d0816ff2-a194-4cfe-9214-18bd60cec06d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'D FX Interchange' =
+			
+			CALCULATE (
+			    SUMX( FACT_DISBURSEMENTS, FACT_DISBURSEMENTS[INTERCHANGE] * [FX Disbursements] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Disbursements Measures
+		lineageTag: 9512ed3c-c09f-48d4-9a6f-aca71e8745b3
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'D FX Settelment' =
+			
+			CALCULATE (
+			    SUMX( FACT_DISBURSEMENTS, FACT_DISBURSEMENTS[SETTLEMENT] * [FX Disbursements] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Disbursements Measures
+		lineageTag: 054e54df-50d4-4e79-9c9a-57ffb995c57b
+
+	measure 'C FX Payment Amount' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[PAYMENT_AMOUNT] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 9eae74ef-4719-4364-8a38-8a388885e504
+
+	measure 'C FX Principal' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[PRINCIPAL] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: e3bb60f1-f0dc-49d8-9bbe-eb288f6be06b
+
+	measure 'C FX Total Ordinary Interest' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[TOTAL_ORDINARY_INTEREST] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 95a64531-42c8-411a-b4b5-44f37d5efa1b
+
+	measure 'C FX Past Due Interest' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[PAST_DUE_INTEREST] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 15353994-5518-412d-930e-281e5dae8189
+
+	measure 'Loan Status' = ```
+			
+			VAR SnapshotDate =
+			    MAX ( _DateDimension[Date] )
+			VAR DueDate =
+			    SELECTEDVALUE ( DIM_LOAN[MAX_DUE_DATE] )
+			
+			VAR PaymentDate =
+			    SELECTEDVALUE ( DIM_LOAN[PAYMENT_DATE] )
+			
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    -- PAID (pagado antes o en la fecha de vencimiento)
+			    NOT ISBLANK ( PaymentDate )
+			        && PaymentDate <= DueDate
+			        && PaymentDate <= SnapshotDate,
+			        "Paid",   
+			    -- OPEN
+			    SnapshotDate <= DueDate,
+			        "Open",
+			    -- OPEN OVERDUE
+			    ISBLANK ( PaymentDate )
+			        && SnapshotDate > DueDate,
+			        "Open Overdue",
+			    -- PAID OVERDUE
+			    NOT ISBLANK ( PaymentDate )
+			        && PaymentDate > DueDate,
+			        "Paid Overdue",
+			    "Unknown"
+			)
+			```
+		displayFolder: Loan Measures
+		lineageTag: 6b2abd1f-9fd0-4478-a823-6a1de6c30259
+
+	measure 'Loan In Selected Period' = ```
+			
+			VAR MinDate =
+			    MIN ( _DateDimension[Date] )
+			
+			VAR MaxDate =
+			    MAX ( _DateDimension[Date] )
+			
+			VAR HasDisbursement =
+			    CALCULATE (
+			        COUNTROWS ( DIM_LOAN ),
+			        DIM_LOAN[ISSUE_DATE] >= MinDate,
+			        DIM_LOAN[ISSUE_DATE] <= MaxDate
+			    )
+			
+			VAR HasPayment =
+			    CALCULATE (
+			        COUNTROWS ( DIM_LOAN ),
+			        DIM_LOAN[PAYMENT_DATE] >= MinDate,
+			        DIM_LOAN[PAYMENT_DATE] <= MaxDate
+			    )
+			
+			RETURN
+			IF ( HasDisbursement + HasPayment > 0, 1, 0 )
+			
+			```
+		formatString: 0
+		displayFolder: Loan Measures
+		lineageTag: 21fbb55d-f593-4389-8448-b56c68ba6d35
+
+	measure 'C FX Ordinary Interest A' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[ORDINARY_INTEREST_A] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: a0ce6771-c959-4dd3-a45a-26fa0da210d4
+
+	measure 'C FX Ordinary Interest B' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[ORDINARY_INTEREST_B] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 6da6b67f-6911-4561-a4b0-b313e106709a
+
+	measure 'C FX Other Ordinary Interest' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[OTHER_ORDINARY_INTEREST] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 606570b5-bf48-4120-b4ad-90ead5b440cb
+
+	measure 'C FX Commission GP' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[COMMISSION_GP] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 4026fbb3-2e04-43f2-85fb-3f24d9b3e00c
+
+	measure 'C FX VAT Total Ordinary Interest' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[VAT_TOTAL_ORDINARY_INTEREST] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 1af6329a-76ca-45a0-8d7c-ae1e5ff67579
+
+	measure 'C FX VAT Past Due Interest' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[VAT_PAST_DUE_INTEREST] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: a9e0b496-fb9b-406a-bdc6-49a908b53ef1
+
+	measure 'C FX VAT Ordinary Interest A' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[VAT_ORDINARY_INTEREST_A] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: b9d7ded9-857f-4937-ad52-1c723cb07f92
+
+	measure 'C FX VAT Ordinary Interest B' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[VAT_ORDINARY_INTEREST_B] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: 0bdbbd29-e31e-48fa-8f56-6676b46bafe7
+
+	measure 'C FX VAT Commission GP' =
+			
+			CALCULATE (
+			    SUMX( FACT_COLLECTIONS, FACT_COLLECTIONS[VAT_COMMISSION_GP] * [FX Collections] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Collection Measures
+		lineageTag: d1b87424-6093-42cf-8e6b-154ba1118bd1
+
+	measure 'B FX Outstanding Interest B' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_INTEREST_B] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_INTEREST_B]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 274c59fc-b8c2-4c67-a50a-bbefd06198b8
+
+	measure 'B FX Outstanding Past Due Interest' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_PAST_DUE_INTEREST] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_PAST_DUE_INTEREST]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: ebef06b9-1db2-4a8b-aa81-906042f4bf84
+
+	measure 'B FX Outstanding VAT Interest A' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_VAT_INTEREST_A] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_VAT_INTEREST_A]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 4fb00114-cc82-4a35-9881-48a40f619575
+
+	measure 'B FX Outstanding VAT Interest B' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_VAT_INTEREST_B] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_VAT_INTEREST_B]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 985eebc0-3d26-4ca6-b9c5-54b2b95868c9
+
+	measure 'B FX Outstanding VAT Past Due Interest' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_VAT_PAST_DUE_INTEREST] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_VAT_PAST_DUE_INTEREST]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: c711f2b3-bb88-4c16-8b29-52904f1cb6a8
+
+	measure 'B FX Outstanding VAT Commission GP' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_VAT_COMMISSION_GP] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_VAT_COMMISSION_GP]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: d4306626-4150-4839-ab0a-76b16cdfd2b9
+
+	measure 'B FX Outstanding Commission GP' =
+			
+			// CALCULATE (
+			//     SUMX( FACT_BALANCES, FACT_BALANCES[OUTSTANDING_COMMISSION_GP] * [FX Balances] )
+			// )
+			
+			VAR SnapshotDate =
+			    MAX(_DateDimension[Date])
+			
+			RETURN
+			SUMX(
+			    VALUES(FACT_BALANCES[LOAN_ID]),
+			    CALCULATE(
+			        MAX(FACT_BALANCES[OUTSTANDING_COMMISSION_GP]) * [FX Balances],
+			        FACT_BALANCES[PERIOD_DATE] = SnapshotDate
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Balances Measures
+		lineageTag: 84b52ee3-213d-4ebc-a92e-b1397ffa079a
+
+	measure 'D FX Commission GP' =
+			
+			CALCULATE (
+			    SUMX( FACT_DISBURSEMENTS, FACT_DISBURSEMENTS[COMMISSION_GP] * [FX Disbursements] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Disbursements Measures
+		lineageTag: 3d6b9969-704a-414b-90e9-126300c27082
+
+	measure 'D FX VAT Commission GP' =
+			
+			CALCULATE (
+			    SUMX( FACT_DISBURSEMENTS, FACT_DISBURSEMENTS[VAT_COMMISSION_GP] * [FX Disbursements] )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Disbursements Measures
+		lineageTag: a10119cb-ea62-4780-9d3a-b6dbaddc142a
+
+	measure 'Principal Outstanding Dynamic EOM/PIT' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_PRINCIPAL] * [FX Balances]
+			    ),
+			    -- Filtros de integridad
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\General Outstanding
+		lineageTag: 68626921-40ba-4e30-b0d7-0536d39cb90a
+
+	measure 'Total Outstanding Dynamic EOM/PIT' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[TOTAL_OUTSTANDING] * [FX Balances]
+			    ),
+			    -- Filtros de integridad
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\General Outstanding
+		lineageTag: f8886551-4159-4cd0-ae54-1ed05f92c2c8
+
+	measure 'D Amount' =
+			
+			
+			SUMX(
+			
+			    DISTINCT(FACT_DISBURSEMENTS[LOAN_ID]),
+			
+			    CALCULATE(
+			
+			        MAX(FACT_DISBURSEMENTS[AMOUNT]) * [FX Disbursements]))
+		displayFolder: Disbursements Measures
+		lineageTag: daab7112-d299-4a42-8152-ff6f28c585ee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'D Loan Count' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(FACT_DISBURSEMENTS[LOAN_ID])
+			)
+		formatString: 0
+		displayFolder: Disbursements Measures
+		lineageTag: b4ae6895-96f9-4b17-8e17-05bc7c75cf4f
+
+	measure 'Taxes Receivables Dynamic EOM/PIT' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot inteligente
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        IF(
+			            COALESCE(FACT_BALANCES[DAYS_PAST_DUE], 0) <= 90,
+			            -- Caso <= 90: Suma de columnas originales de VAT
+			            (
+			                FACT_BALANCES[OUTSTANDING_VAT_INTEREST_A] + 
+			                FACT_BALANCES[OUTSTANDING_VAT_INTEREST_B] + 
+			                FACT_BALANCES[OUTSTANDING_VAT_PAST_DUE_INTEREST] + 
+			                FACT_BALANCES[OUTSTANDING_VAT_COMMISSION_GP]
+			            ),
+			            -- Caso > 90: Suma de columnas del Dataflow (Capped)
+			            (
+			                FACT_BALANCES[VAT_INT_A_90DPD] + 
+			                FACT_BALANCES[VAT_INT_B_90DPD] + 
+			                FACT_BALANCES[VAT_PAST_DUE_INT_90DPD] + 
+			                FACT_BALANCES[VAT_COMM_GP_90DPD]
+			            )
+			        ) * [FX Balances]
+			    ),
+			    -- Filtros de estatus
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    -- Forzamos la foto al día exacto de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)                 
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Receivables
+		lineageTag: ed93b5fc-7291-468e-acc1-ba99955e3af1
+
+	measure 'Taxes Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        (FACT_BALANCES[OUTSTANDING_VAT_INTEREST_A] + FACT_BALANCES[OUTSTANDING_VAT_INTEREST_B] + FACT_BALANCES[OUTSTANDING_VAT_PAST_DUE_INTEREST] + FACT_BALANCES[OUTSTANDING_VAT_COMMISSION_GP])  * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: 38909490-c488-4067-9c96-a65808ebe7b3
+
+	measure 'Total Receivables Dynamic EOM/PIT' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot inteligente
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        IF(
+			            COALESCE(FACT_BALANCES[DAYS_PAST_DUE], 0) <= 90,
+			            -- Caso <= 90: Suma de columnas originales
+			            (
+			                FACT_BALANCES[TOTAL_OUTSTANDING]
+			            ),
+			            -- Caso > 90: Suma de columnas del Dataflow (Capped)
+			            (
+			                FACT_BALANCES[VAT_INT_A_90DPD] + 
+			                FACT_BALANCES[VAT_INT_B_90DPD] + 
+			                FACT_BALANCES[VAT_PAST_DUE_INT_90DPD] + 
+			                FACT_BALANCES[VAT_COMM_GP_90DPD] +
+			                FACT_BALANCES[OUTSTANDING_PRINCIPAL] +
+			                FACT_BALANCES[INT_A_90DPD] + 
+			                FACT_BALANCES[INT_B_90DPD] + 
+			                FACT_BALANCES[PAST_DUE_INT_90DPD] + 
+			                FACT_BALANCES[COMM_GP_90DPD]
+			            )
+			        ) * [FX Balances]
+			    ),
+			    -- Filtros de estatus
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    -- Forzamos la foto al día exacto de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		displayFolder: Outstanding Measures\Receivables
+		lineageTag: 5cc92b41-8a1a-462c-82e4-65a262d54ea2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Write Off Principal' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        -- Filtramos por los estados de castigo directamente
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_PRINCIPAL] * [FX Balances]
+			    ),
+			    -- 1. Filtros de Estatus (WO o WRO)
+			    FACT_BALANCES[LOAN_STATUS] IN { "WO", "WRO" },
+			    
+			    -- 2. Quitamos filtros externos del estatus para evitar conflictos en matrices
+			    REMOVEFILTERS(FACT_BALANCES[LOAN_STATUS]),
+			
+			    -- 3. Forzamos que sea SOLAMENTE la foto al cierre (FechaCorte)
+			    -- Esto hace que la tabla y el gráfico coincidan al 100%
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			
+			    -- 4. Limpiamos la dimensión de fecha para que mande nuestra FechaCorte
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Other Outstanding Measures
+		lineageTag: 381c3890-6463-4912-8a59-1b3d971da87b
+
+	measure 'GP Fee Receivables Dynamic EOM/PIT' =
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot inteligente
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        IF(
+			            COALESCE(FACT_BALANCES[DAYS_PAST_DUE], 0) <= 90,
+			            -- Caso <= 90: Columna original de Comisión GP
+			            FACT_BALANCES[OUTSTANDING_COMMISSION_GP],
+			            -- Caso > 90: Columna del Dataflow (Capped)
+			            FACT_BALANCES[COMM_GP_90DPD]
+			        ) * [FX Balances]
+			    ),
+			    -- Filtros de estatus para excluir carteras castigadas o cerradas
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    -- Forzamos la foto al día exacto de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Receivables
+		lineageTag: 9d9a4707-09df-4378-a5a8-51480a73bebc
+
+	measure 'Interest Past Due Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_PAST_DUE_INTEREST] * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: 3c3e2f73-61f3-4d09-b9e1-5a522c3b36bb
+
+	measure 'GP Fee Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_COMMISSION_GP] * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: 0b145073-deb5-42bf-aca7-d9dc0342dc07
+
+	measure 'Interest A Receivables Dynamic EOM/PIT' =
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot inteligente
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        IF(
+			            COALESCE(FACT_BALANCES[DAYS_PAST_DUE], 0) <= 90,
+			            -- Caso <= 90: Columna original de Comisión GP
+			            FACT_BALANCES[OUTSTANDING_INTEREST_A],
+			            -- Caso > 90: Columna del Dataflow (Capped)
+			            FACT_BALANCES[INT_A_90DPD]
+			        ) * [FX Balances]
+			    ),
+			    -- Filtros de estatus para excluir carteras castigadas o cerradas
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    -- Forzamos la foto al día exacto de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Receivables
+		lineageTag: cedb755e-8289-4b0f-8bb5-be3ee77e4d2a
+
+	measure 'Interest A Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_INTEREST_A] * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: 4c22cf9e-acfc-470c-8f4f-7d8fba1e8475
+
+	measure 'Interest B Receivables Dynamic EOM/PIT' =
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot inteligente
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        IF(
+			            COALESCE(FACT_BALANCES[DAYS_PAST_DUE], 0) <= 90,
+			            -- Caso <= 90: Columna original de Comisión GP
+			            FACT_BALANCES[OUTSTANDING_INTEREST_B],
+			            -- Caso > 90: Columna del Dataflow (Capped)
+			            FACT_BALANCES[INT_B_90DPD]
+			        ) * [FX Balances]
+			    ),
+			    -- Filtros de estatus para excluir carteras castigadas o cerradas
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    -- Forzamos la foto al día exacto de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Receivables
+		lineageTag: 6bfb0cf1-0a7d-47df-a680-62045675dc5f
+
+	measure 'Interest B Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_INTEREST_B] * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: 5b4193f3-157b-4101-876c-4495762ed589
+
+	measure 'Interest Past Due Receivables Dynamic EOM/PIT' =
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot inteligente
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        IF(
+			            COALESCE(FACT_BALANCES[DAYS_PAST_DUE], 0) <= 90,
+			            -- Caso <= 90: Columna original de Comisión GP
+			            FACT_BALANCES[OUTSTANDING_PAST_DUE_INTEREST],
+			            -- Caso > 90: Columna del Dataflow (Capped)
+			            FACT_BALANCES[PAST_DUE_INT_90DPD]
+			        ) * [FX Balances]
+			    ),
+			    -- Filtros de estatus para excluir carteras castigadas o cerradas
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    -- Forzamos la foto al día exacto de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Outstanding Measures\Receivables
+		lineageTag: 6290554b-50b5-4ea2-bac7-4107037e2f37
+
+	measure 'FR Selected Measure' =
+			
+			SELECTEDMEASURE()
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 939a4ef5-cf18-4f2c-9846-efbae6295f7b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Duplicados Loan' = ```
+			
+			COUNTROWS('_Profitability') 
+			- DISTINCTCOUNT('_Profitability'[loan_id])
+			```
+		formatString: 0
+		displayFolder: Test
+		lineageTag: db8824fd-ddbf-4b63-8aa4-7279fa8daf2e
+
+	measure 'C Total Interest Revenue' =
+			
+			VAR FechaMinima = MIN('_DateDimension'[Date])
+			VAR FechaMaxima = MAX('_DateDimension'[Date])
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        KEEPFILTERS(FACT_COLLECTIONS),
+			        (FACT_COLLECTIONS[ORDINARY_INTEREST_A] +
+			         FACT_COLLECTIONS[ORDINARY_INTEREST_B] +
+			         FACT_COLLECTIONS[PAST_DUE_INTEREST]) * [FX Collections]
+			    ),
+			    FACT_COLLECTIONS[PAYMENT_DATE] >= FechaMinima,
+			    FACT_COLLECTIONS[PAYMENT_DATE] <= FechaMaxima,
+			    DIM_LOAN[LOAN_STATUS] = "Paid Off",
+			    FACT_COLLECTIONS[PAYMENT_TYPE] = "Voluntary",
+			    NOT ISBLANK(FACT_COLLECTIONS[_Amex Payment Date]),
+			    REMOVEFILTERS('_DateDimension')
+			)
+		displayFolder: Collection Measures
+		lineageTag: 8ad2be7d-ccf0-4e52-9e97-4ec5c6f96f66
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'D Interchange' = ```
+			
+			    [Principal Outstanding Dynamic EOM/PIT] *  MAX(FACT_DISBURSEMENTS[PERCENTAGE_INTERCHANGE_CARD])
+			
+			```
+		displayFolder: Disbursements Measures
+		lineageTag: 99bad227-3686-423f-949b-d9dac1d10119
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'New Clients' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			    USERELATIONSHIP(
+			        _DateDimension[Date],
+			        DIM_CUSTOMER[CUSTOMER_APPROVAL]
+			    )
+			)
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: 44a23ee1-4943-47a6-b5f4-de3e9db51ef0
+
+	measure 'Measure 2'
+		displayFolder: Collection Measures
+		lineageTag: f2ad86e0-0fbc-4df1-9c80-e2ccae9f3469
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	measure 'C Total Interchange Revenue' =
+			
+			VAR FechaMinima = MIN('_DateDimension'[Date])
+			VAR FechaMaxima = MAX('_DateDimension'[Date])
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        KEEPFILTERS(FACT_COLLECTIONS),
+			        FACT_COLLECTIONS[_Proportional Interchange] * [FX Collections]
+			    ),
+			    FACT_COLLECTIONS[PAYMENT_DATE] >= FechaMinima,
+			    FACT_COLLECTIONS[PAYMENT_DATE] <= FechaMaxima,
+			    DIM_LOAN[LOAN_STATUS] = "Paid Off",
+			    FACT_COLLECTIONS[PAYMENT_TYPE] = "Voluntary",
+			    NOT ISBLANK(FACT_COLLECTIONS[_Amex Payment Date]),
+			    REMOVEFILTERS('_DateDimension')
+			)
+		displayFolder: Collection Measures
+		lineageTag: 1288f457-53dc-4827-ac11-257135d314dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Debt Sale Principal' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        -- Filtramos directamente en el CALCULATE para que sea más eficiente
+			        FACT_BALANCES, 
+			        FACT_BALANCES[OUTSTANDING_PRINCIPAL] * [FX Balances]
+			    ),
+			    -- 1. Forzamos el estatus
+			    FACT_BALANCES[LOAN_STATUS] = "DS",
+			    
+			    -- 2. Forzamos a que sea SOLAMENTE el día de corte
+			    -- Esto evita que la tabla acumule meses pasados
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- 3. Limpiamos filtros externos que puedan venir del eje del tiempo 
+			    -- para que la lógica de FechaCorte mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		displayFolder: Outstanding Measures\Other Outstanding Measures
+		lineageTag: cf8fecd5-ece3-44ca-80b0-74791c320400
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Debt Sale' = ```
+			
+			VAR SeleccionSlicer = SELECTEDVALUE('_OutstandingBreakdown'[Outstanding Breakdown Fields])
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Definimos la "Fecha de Corte"
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        SWITCH(
+			            TRUE(),
+			            SeleccionSlicer = NAMEOF([Interest A Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_INTEREST_A],
+			            SeleccionSlicer = NAMEOF([Interest B Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_INTEREST_B],
+			            SeleccionSlicer = NAMEOF([Interest Past Due Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_PAST_DUE_INTEREST],
+			            SeleccionSlicer = NAMEOF([Principal Outstanding Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_PRINCIPAL],
+			            SeleccionSlicer = NAMEOF([GP Fee Receivables Dynamic EOM/PIT]), FACT_BALANCES[OUTSTANDING_COMMISSION_GP],
+			            SeleccionSlicer = NAMEOF([Taxes Receivables Dynamic EOM/PIT]), 
+			                (FACT_BALANCES[OUTSTANDING_VAT_INTEREST_A] + 
+			                 FACT_BALANCES[OUTSTANDING_VAT_INTEREST_B] + 
+			                 FACT_BALANCES[OUTSTANDING_VAT_PAST_DUE_INTEREST] + 
+			                 FACT_BALANCES[OUTSTANDING_VAT_COMMISSION_GP]),
+			            FACT_BALANCES[TOTAL_OUTSTANDING]
+			        ) * [FX Balances]
+			    ),
+			    -- FILTROS CRÍTICOS:
+			    FACT_BALANCES[LOAN_STATUS] = "DS",
+			    -- En lugar de FILTER(ALL...), usamos KEEPFILTERS para que respete el mes del gráfico
+			    -- y forzamos a que sea exactamente la FechaCorte para que la tabla no sume meses previos.
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		displayFolder: Outstanding Measures\Other Outstanding Measures
+		lineageTag: 73573563-4096-40dd-ab8b-1e1770774e4b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DB Customers' =
+			
+			VAR SelectedDate = MAX(_DateDimension[Date])
+			VAR EndMonth = EOMONTH(SelectedDate, 0)
+			
+			RETURN
+			CALCULATE(
+			    DISTINCTCOUNT(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			    FILTER(
+			        DIM_CUSTOMER,
+			        NOT ISBLANK(DIM_CUSTOMER[DATE_DB]) &&
+			        DIM_CUSTOMER[DATE_DB] <= EndMonth
+			    )
+			)
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: e2f0eaaf-11a0-49cd-ae0f-89b4931d7ca5
+
+	measure 'WO Customers' =
+			
+			VAR SelectedDate = MAX(_DateDimension[Date])
+			VAR EndMonth = EOMONTH(SelectedDate, 0)
+			
+			RETURN
+			CALCULATE(
+			    DISTINCTCOUNT(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			    FILTER(
+			        DIM_CUSTOMER,
+			        NOT ISBLANK(DIM_CUSTOMER[DATE_WO]) &&
+			        DIM_CUSTOMER[DATE_WO] <= EndMonth
+			    )
+			)
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: 4e550f48-246a-467f-88a9-4e15686ba6a6
+
+	measure 'Client Measure Selector' =
+			
+			VAR SelectedMeasures = VALUES('_ClientStatus'[MEASURE])
+			
+			RETURN
+			SUMX(
+			    SelectedMeasures,
+			    SWITCH(
+			        TRUE(),
+			        '_ClientStatus'[MEASURE] = "Active", [Active Customers 120 Days],
+			        '_ClientStatus'[MEASURE] = "Inactive", [Inactive Customers],
+			        '_ClientStatus'[MEASURE] = "New Clients", [New Clients],
+			        '_ClientStatus'[MEASURE] = "Debt Sale", [DB Customers],
+			        '_ClientStatus'[MEASURE] = "Write Off", [WO Customers],
+			        0
+			    )
+			)
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: 4842ef76-725d-4199-8dd8-f14423ec0009
+
+	measure 'Client Selected Measure' = ```
+			
+			    SELECTEDVALUE ( '_ClientStatus'[MEASURE] )
+			```
+		displayFolder: Client Measures
+		lineageTag: c8fea6aa-049c-422f-b04d-8131656e6ce3
+
+	measure 'Active Customers 120 Days' =
+			
+			VAR SelectedDate = MAX(_DateDimension[Date])
+			VAR StartWindow = SelectedDate - 120
+			VAR EndMonth = EOMONTH(SelectedDate, 0)
+			
+			VAR ActiveCustomers =
+			    CALCULATETABLE(
+			        VALUES(FACT_DISBURSEMENTS[CUSTOMER_ID_UNIFIED]),
+			        REMOVEFILTERS(_DateDimension),
+			        FACT_DISBURSEMENTS[ISSUE_DATE] >= StartWindow,
+			        FACT_DISBURSEMENTS[ISSUE_DATE] <= SelectedDate
+			    )
+			
+			-- clientes nuevos del mes
+			VAR NewCustomers =
+			    CALCULATETABLE(
+			        VALUES(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			        REMOVEFILTERS(_DateDimension),
+			        YEAR(DIM_CUSTOMER[CUSTOMER_APPROVAL]) = YEAR(SelectedDate),
+			        MONTH(DIM_CUSTOMER[CUSTOMER_APPROVAL]) = MONTH(SelectedDate)
+			    )
+			
+			-- quitar nuevos
+			VAR CleanActive =
+			    EXCEPT(ActiveCustomers, NewCustomers)
+			
+			RETURN
+			CALCULATE(
+			    COUNTROWS(CleanActive),
+			
+			    TREATAS(CleanActive, DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			
+			    NOT (
+			            (
+			                NOT ISBLANK(DIM_CUSTOMER[DATE_DB]) &&
+			                DIM_CUSTOMER[DATE_DB] <= EndMonth
+			            )
+			            ||
+			            (
+			                NOT ISBLANK(DIM_CUSTOMER[DATE_WO]) &&
+			                DIM_CUSTOMER[DATE_WO] <= EndMonth
+			            )
+			        )
+			)
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: 87fc0c86-1f34-468a-89c5-6929c467bb5f
+
+	measure 'Inactive Customers' =
+			
+			VAR SelectedDate = MAX(_DateDimension[Date])
+			VAR StartWindow = SelectedDate - 120
+			VAR EndMonth = EOMONTH(SelectedDate, 0)
+			
+			-- clientes activos
+			VAR ActiveCustomers =
+			    CALCULATETABLE(
+			        VALUES(FACT_DISBURSEMENTS[CUSTOMER_ID_UNIFIED]),
+			        REMOVEFILTERS(_DateDimension),
+			        FACT_DISBURSEMENTS[ISSUE_DATE] >= StartWindow,
+			        FACT_DISBURSEMENTS[ISSUE_DATE] <= SelectedDate
+			    )
+			
+			-- filtra wo, db y toma solo los que entraron en el mes
+			VAR ValidCustomers =
+			    CALCULATETABLE(
+			        DISTINCT(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			
+			        DIM_CUSTOMER[CUSTOMER_APPROVAL] <= SelectedDate,
+			
+			        NOT (
+			            YEAR(DIM_CUSTOMER[CUSTOMER_APPROVAL]) = YEAR(SelectedDate) &&
+			            MONTH(DIM_CUSTOMER[CUSTOMER_APPROVAL]) = MONTH(SelectedDate)
+			        ),
+			
+			        NOT (
+			            (
+			                NOT ISBLANK(DIM_CUSTOMER[DATE_DB]) &&
+			                DIM_CUSTOMER[DATE_DB] <= EndMonth
+			            )
+			            ||
+			            (
+			                NOT ISBLANK(DIM_CUSTOMER[DATE_WO]) &&
+			                DIM_CUSTOMER[DATE_WO] <= EndMonth
+			            )
+			        )
+			    )
+			
+			-- inactivos = todos los clientes - activos - filtros
+			VAR InactiveCustomers =
+			    EXCEPT(ValidCustomers, ActiveCustomers)
+			
+			RETURN
+			COUNTROWS(InactiveCustomers)
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: 21f525ff-e720-448b-95ab-eff2ca3d3224
+
+	measure 'Open Loans' = ```
+			
+			VAR OpenLoans =
+			    FILTER (
+			        VALUES ( DIM_LOAN[LOAN_ID] ),
+			        VAR LoanState = [Loan Status]
+			        RETURN
+			            LoanState IN {
+			                "Open",
+			                "Open Overdue"
+			            }
+			    )
+			RETURN
+			    COALESCE ( COUNTROWS ( OpenLoans ), 0 )
+			
+			
+			```
+		formatString: 0
+		displayFolder: Loan Measures
+		lineageTag: 079f0657-c185-4eb3-9b24-d614c23f7d97
+
+	measure 'Principal Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[OUTSTANDING_PRINCIPAL] * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: ce996293-9a2a-4c99-a66e-19ddd5632c27
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Outstanding TPV' = ```
+			
+			VAR FechaSlicer = MAX('_DateDimension'[Date])
+			VAR UltimaFechaDatos = CALCULATE(MAX(FACT_BALANCES[PERIOD_DATE]), ALL(FACT_BALANCES))
+			
+			-- Lógica de Snapshot:
+			-- 1. Si la fecha del eje/slicer es mayor a hoy, trae el último dato.
+			-- 2. Si no, trae la fecha del slicer (que en gráficos de meses será el fin de mes).
+			VAR FechaCorte = IF(FechaSlicer > UltimaFechaDatos, UltimaFechaDatos, FechaSlicer)
+			
+			RETURN
+			CALCULATE(
+			    SUMX(
+			        FACT_BALANCES,
+			        FACT_BALANCES[TOTAL_OUTSTANDING] * [FX Balances]
+			    ),
+			    -- LA CLAVE: Forzamos a que solo traiga LA FOTO de la fecha de corte
+			    KEEPFILTERS(FACT_BALANCES[PERIOD_DATE] = FechaCorte),
+			    
+			    -- Limpiamos filtros de fecha para que el KEEPFILTERS mande
+			    REMOVEFILTERS('_DateDimension')
+			)
+			```
+		displayFolder: Outstanding Measures\TPV
+		lineageTag: 023f3a81-bfaf-4f39-845f-6386a78fb5f1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Credit Lines Score' = ```
+			
+			-- 1. Identificamos el último día del periodo que está dibujando el gráfico (ej: 31 Enero, 28 Feb, etc.)
+			VAR FechaCierrePeriodo = MAX('_DateDimension'[Date])
+			VAR MonedaSeleccionada = SELECTEDVALUE('_CurrencySelector'[CURRENCY], "USD")
+			
+			-- 2. Buscamos el FX para ese cierre específico
+			VAR ValorFX = 
+			    CALCULATE(
+			        MAX('DIM_EXCHANGE_RATE'[VALUE]),
+			        'DIM_EXCHANGE_RATE'[DATE] = FechaCierrePeriodo,
+			        'DIM_EXCHANGE_RATE'[FROM] = "USD",
+			        'DIM_EXCHANGE_RATE'[TO] = "MXN",
+			        REMOVEFILTERS('_DateDimension')
+			    )
+			
+			-- 3. Iteramos por moneda y por línea para encontrar la "foto" a ese cierre
+			RETURN
+			SUMX(
+			    VALUES('DIM_CREDIT_LINES'[CURRENCY]),
+			    VAR MonedaFila = 'DIM_CREDIT_LINES'[CURRENCY]
+			    
+			    VAR ScoreAlCierre = 
+			        SUMX(
+			            VALUES('FACT_LINE_CONDITION'[LINE_ID]),
+			            CALCULATE(
+			                SUM('FACT_LINE_CONDITION'[SCORE]),
+			                -- Filtro de vigencia: La línea debe haber empezado antes o el día del cierre
+			                'FACT_LINE_CONDITION'[VALID_FROM] <= FechaCierrePeriodo,
+			                -- Y debe terminar después del cierre o no tener fecha de fin
+			                (ISBLANK('FACT_LINE_CONDITION'[VALID_TO]) || 'FACT_LINE_CONDITION'[VALID_TO] >= FechaCierrePeriodo),
+			                -- IMPORTANTE: Quitamos el filtro del mes actual para que CALCULATE 
+			                -- pueda ver las filas que empezaron en meses anteriores.
+			                REMOVEFILTERS('_DateDimension')
+			            )
+			        )
+			    
+			    RETURN
+			    -- 4. Conversión dinámica según el cierre de cada mes
+			    IF(MonedaFila = MonedaSeleccionada, 
+			        ScoreAlCierre, 
+			        IF(MonedaSeleccionada = "USD", 
+			            DIVIDE(ScoreAlCierre, ValorFX), 
+			            ScoreAlCierre * ValorFX
+			        )
+			    )
+			)
+			```
+		displayFolder: Credit Lines
+		lineageTag: e10d4dd5-73e7-46cd-9128-e3a50a57dbd9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'FR Taxes Outstanding' = ```
+			
+			VAR FechaCorte = MAX('_DateDimension'[Date])
+			-- Identificamos en qué bucket estamos (1 al 8)
+			VAR BucketOrden = SELECTEDVALUE('_OrdFr'[ORDER])
+			
+			VAR POuts =
+			    CALCULATE(
+			        SUMX (
+			            'BALANCES_SNAPSHOT',
+			            IF(
+			                BucketOrden <= 4,
+			                -- Lógica para buckets 1, 2, 3 y 4 (Originales)
+			                (
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_INTEREST_A] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_INTEREST_B] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_COMMISSION_GP] + 
+			                    'BALANCES_SNAPSHOT'[OUTSTANDING_VAT_PAST_DUE_INTEREST]
+			                ),
+			                -- Lógica para buckets 5, 6, 7 y 8 (Capped 90)
+			                (
+			                    'BALANCES_SNAPSHOT'[VAT_INT_A_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[VAT_INT_B_90DPD] + 
+			                    'BALANCES_SNAPSHOT'[VAT_COMM_GP_90DPD] +
+			                    'BALANCES_SNAPSHOT'[VAT_PAST_DUE_INT_90DPD]
+			                )
+			            ) * [FX Balances Snapshot]
+			        ),
+			       
+			        -- Aseguramos consistencia de fecha
+			        KEEPFILTERS('BALANCES_SNAPSHOT'[PERIOD_DATE] = FechaCorte)
+			    )
+			
+			RETURN
+			    IF( POuts = 0, BLANK(), POuts )
+			```
+		displayFolder: Provisions Measures\Flow Rates Measures
+		lineageTag: 0267c960-4c74-457c-a1a6-f5acb65aca06
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Active Customers within Outstanding' = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNTNOBLANK(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			    FACT_BALANCES[TOTAL_OUTSTANDING] > 0,
+			    FACT_BALANCES[LOAN_STATUS] <> "WO",
+			    FACT_BALANCES[LOAN_STATUS] <> "DS",
+			    
+			    CROSSFILTER(FACT_BALANCES[CUSTOMER_ID], DIM_CUSTOMER[CUSTOMER_ID], BOTH)
+			)
+			```
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: bad2c907-85eb-46be-89b1-35fae6e80601
+
+	measure 'Active Customers within TPV' = ```
+			
+			
+			CALCULATE(
+			    DISTINCTCOUNTNOBLANK(DIM_CUSTOMER[CUSTOMER_ID_UNIFIED]),
+			    FACT_BALANCES[TOTAL_OUTSTANDING] > 0,  
+			
+			    CROSSFILTER(FACT_BALANCES[CUSTOMER_ID], DIM_CUSTOMER[CUSTOMER_ID], BOTH)
+			)
+			```
+		formatString: 0
+		displayFolder: Client Measures
+		lineageTag: 8cfa0d88-4bae-4caa-8d52-25b59615ae26
+
+	column _Value
+		formatString: 0
+		lineageTag: 152553e0-d5c0-4eb7-9963-cea423a26d93
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [_Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _MEASURES-810fbc78-04f8-47cc-aa03-e95f580d379c = calculated
+		mode: import
+		source = Row("_Value", BLANK())
+
+	annotation PBI_Id = ecdbfa7a83ba4c808037165d27751b2f
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

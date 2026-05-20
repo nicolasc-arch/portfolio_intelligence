@@ -1,0 +1,38 @@
+table FR_Slicer_Table
+	lineageTag: 5d5cc728-bfdc-410f-9d21-2eb48b2a99e9
+
+	column Concepto
+		lineageTag: b90ee360-f935-4a18-93f0-51e0c7993c15
+		summarizeBy: none
+		sourceColumn: [Value1]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value2
+		lineageTag: 2f5652a3-a184-4df7-adc4-5ee29e3822f3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value2]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		formatString: 0
+		lineageTag: 7b8df926-938c-4adc-9948-e83506661972
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FR_Slicer_Table = calculated
+		mode: import
+		source =
+				{
+				    ("Total", NAMEOF('_MEASURES'[FR Total Outstanding]), 0),
+				    ("Principal", NAMEOF('_MEASURES'[FR Principal Outstanding]), 1),
+				    ("Interest", NAMEOF('_MEASURES'[FR Interest Outstanding]), 2),
+				    ("Taxes", NAMEOF('_MEASURES'[FR Taxes Outstanding]), 3)
+				}
+
+	annotation PBI_Id = 91bd605e0f434cc386f213b93254b4f7
+

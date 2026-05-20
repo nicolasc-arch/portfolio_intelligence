@@ -1,0 +1,28 @@
+table _ClientStatus
+	lineageTag: 441768a3-39fd-4aae-9ad9-ee708c3dc042
+
+	column MEASURE
+		lineageTag: 3e041996-0c80-43c5-acd6-7505d205cdb6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MEASURE]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _ClientStatus = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "MEASURE", STRING,
+				    {
+				        {"Inactive"},
+				        {"Debt Sale"},
+				        {"Active"},
+				        {"Write Off"},
+				        {"New Clients"}
+				    }
+				)
+
+	annotation PBI_Id = 32f207265d0f4529ac15493910c1e4fd
+

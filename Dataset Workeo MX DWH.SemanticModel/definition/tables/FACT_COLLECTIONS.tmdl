@@ -1,0 +1,452 @@
+/// La tabla es usada en: Significativamente en la gran mayoría de los reportes.
+/// 
+/// Detalles Generales: Cuenta con la información de los pagos generados para cada uno de los prestamos con sus respectivos atributos. Es complementada con la tabla de DESEMBOLSOS para el cálculo de diversas medidas como Outstanding
+/// 
+/// Fuente Principal: Excel “Keo, Tabla de Amortizacion” - hoja RECAUDO.
+/// 
+/// Area Encargada de Actualizacion: Operaciones
+/// 
+/// Periodicidad: Diaria para las tablas de Operaciones.
+table FACT_COLLECTIONS
+	lineageTag: dc405bc3-4a6e-48c7-8b89-b92d35772d6c
+
+	column LOAN_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1920a79b-db29-49ae-aa71-3f14f7635d3f
+		summarizeBy: none
+		sourceColumn: LOAN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 7ea8091a-b4c5-4c9e-95b0-f24d564a0c3a
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PAYMENT_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3c7d24a1-67e1-4565-834d-fa7603ff54eb
+		summarizeBy: none
+		sourceColumn: PAYMENT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PAYMENT_TYPE
+		dataType: string
+		lineageTag: ba95b4c5-6bbb-4f68-8729-da96aab402a6
+		summarizeBy: none
+		sourceColumn: PAYMENT_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENCY
+		dataType: string
+		lineageTag: 7b29fdae-1d84-44a4-86eb-714179afbb94
+		summarizeBy: none
+		sourceColumn: CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_CONDITION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 03015366-c550-42ff-b9cc-91ebb8a4e44a
+		summarizeBy: count
+		sourceColumn: LINE_CONDITION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROJECT_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 5aa536a1-c662-4ea3-8343-4ca22b431348
+		summarizeBy: none
+		sourceColumn: PROJECT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Text Loan ID' = ```
+			
+			    FORMAT ( FACT_COLLECTIONS[LOAN_ID], "0" )
+			```
+		lineageTag: 9b63077d-6b84-4704-a907-a77e88cc1e77
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column _Amount = ```
+			
+			    LOOKUPVALUE (
+			        FACT_DISBURSEMENTS[AMOUNT], 
+			        FACT_DISBURSEMENTS[LOAN_ID], 
+			        FACT_COLLECTIONS[LOAN_ID]
+			    )
+			```
+		lineageTag: 46c646df-23a6-4fd4-b69c-298e91ecf0d4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ISSUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 356c040f-8bfd-41f7-8987-966b211cdd80
+		summarizeBy: none
+		sourceColumn: ISSUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column '_Payment Month' = ```
+			
+			    SWITCH (
+			        TRUE(),    
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) >= 0 && 
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) < 30, "1M",    
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) >= 30 && 
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) < 60, "2M",    
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) >=60 && 
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) < 90, "3M",    
+			            DATEDIFF ( FACT_COLLECTIONS[ISSUE_DATE], FACT_COLLECTIONS[PAYMENT_DATE], DAY ) >= 90, "3M+",    
+			            "Error"
+			    )
+			```
+		lineageTag: 14c5d599-8873-461c-811a-0a8f20f8ff6f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Repaid On Principal' = ```
+			
+			    DIVIDE( FACT_COLLECTIONS[PRINCIPAL], FACT_COLLECTIONS[_Amount] )
+			```
+		lineageTag: dd542a77-04fe-4111-9e2e-296eea7df856
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column _Settlement = ```
+			
+			    LOOKUPVALUE (
+			        FACT_DISBURSEMENTS[SETTLEMENT], 
+			        FACT_DISBURSEMENTS[LOAN_ID], 
+			        FACT_COLLECTIONS[LOAN_ID]
+			    )
+			```
+		lineageTag: 8189c254-3246-44b5-87ca-6800b1466792
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '_Proportional Interchange' = ```
+			
+			    (FACT_COLLECTIONS[_Amount] - FACT_COLLECTIONS[_Settlement]) * FACT_COLLECTIONS[_Repaid On Principal]
+			```
+		lineageTag: f8530111-fe1d-4433-8e0e-55f03fa4af48
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '_Payment Number' = ```
+			
+			VAR CurrentLoanID = [LOAN_ID]
+			VAR CurrentPaymentDate = [PAYMENT_DATE]
+			VAR CurrentPaymentID = [PAYMENT_ID]
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            ALL(FACT_COLLECTIONS),
+			            FACT_COLLECTIONS[LOAN_ID] = CurrentLoanID &&
+			            (
+			                FACT_COLLECTIONS[PAYMENT_DATE] < CurrentPaymentDate ||
+			                (FACT_COLLECTIONS[PAYMENT_DATE] = CurrentPaymentDate && 
+			                 FACT_COLLECTIONS[PAYMENT_ID] <= CurrentPaymentID)
+			            )
+			        )
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: 38b40756-d974-4a34-8a5d-5994023bff28
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Settlement by Loan' = ```
+			
+			    VAR SettlementRate =
+			        1 - DIVIDE ( FACT_COLLECTIONS[_Settlement], FACT_COLLECTIONS[_Amount] )
+			    RETURN
+			        FACT_COLLECTIONS[PRINCIPAL] - FACT_COLLECTIONS[PRINCIPAL] * SettlementRate
+			```
+		lineageTag: 57efd789-bf63-4232-a453-ee6d7e5b51a8
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENT_ID
+		dataType: string
+		lineageTag: 098af993-cf45-4105-a3a1-2dc2d83eed78
+		summarizeBy: none
+		sourceColumn: PAYMENT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RELATION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: dbec3437-fdfd-4eb0-8d85-f33df1c7a852
+		summarizeBy: none
+		sourceColumn: RELATION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fe74670-4561-4afc-9142-6c3ddab71e7b
+		summarizeBy: none
+		sourceColumn: LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRINCIPAL
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 7c52d457-980e-4de3-9cad-540bcac261b4
+		summarizeBy: sum
+		sourceColumn: PRINCIPAL
+
+		annotation SummarizationSetBy = Automatic
+
+	column EXCHANGE_RATE
+		dataType: double
+		lineageTag: 462b418f-bdce-4cc9-9da8-e7f57e613e48
+		summarizeBy: sum
+		sourceColumn: EXCHANGE_RATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENT_AMOUNT
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 87d5ef3d-76cd-427e-9d1e-0372459f0e7f
+		summarizeBy: sum
+		sourceColumn: PAYMENT_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column REFERENCE_NUMBER
+		dataType: string
+		lineageTag: 259f4550-49e7-4faa-b357-e2772e8c8441
+		summarizeBy: none
+		sourceColumn: REFERENCE_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOTAL_ORDINARY_INTEREST
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a1a19a8b-0990-4be8-a36a-557f996efd5e
+		summarizeBy: sum
+		sourceColumn: TOTAL_ORDINARY_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDINARY_INTEREST_A
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: c81fb35e-fd2b-44ee-b5dd-ee126e971a18
+		summarizeBy: sum
+		sourceColumn: ORDINARY_INTEREST_A
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDINARY_INTEREST_B
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 6dcb08cc-5832-48ab-adc4-1736a340a554
+		summarizeBy: sum
+		sourceColumn: ORDINARY_INTEREST_B
+
+		annotation SummarizationSetBy = Automatic
+
+	column PAST_DUE_INTEREST
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 6a934dd1-618d-480d-b6df-66fb4bfde37c
+		summarizeBy: sum
+		sourceColumn: PAST_DUE_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+	column OTHER_ORDINARY_INTEREST
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 6c54189a-912a-4326-b4ed-c33d25c78c02
+		summarizeBy: sum
+		sourceColumn: OTHER_ORDINARY_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMISSION_GP
+		dataType: double
+		lineageTag: 7e3c8f06-a994-4240-a1d8-c31dbd918865
+		summarizeBy: sum
+		sourceColumn: COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VAT_TOTAL_ORDINARY_INTEREST
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 12c4d569-858d-4214-ace6-bf1d10fec591
+		summarizeBy: sum
+		sourceColumn: VAT_TOTAL_ORDINARY_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_ORDINARY_INTEREST_A
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: e73a7bdd-bf85-473e-8616-2ff242dd8655
+		summarizeBy: sum
+		sourceColumn: VAT_ORDINARY_INTEREST_A
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_ORDINARY_INTEREST_B
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 110463b4-52f3-4fcb-8673-440d5ddb6265
+		summarizeBy: sum
+		sourceColumn: VAT_ORDINARY_INTEREST_B
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_PAST_DUE_INTEREST
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 5e737edc-2a09-4f38-9559-c75788a63d26
+		summarizeBy: sum
+		sourceColumn: VAT_PAST_DUE_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_COMMISSION_GP
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 1803db38-9d2d-4ce3-bd0a-e7e5a2c3d71e
+		summarizeBy: sum
+		sourceColumn: VAT_COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Amex Payment Date' = ```
+			
+			    LOOKUPVALUE (
+			        FACT_DISBURSEMENTS[AMEX_PAYMENT], 
+			        FACT_DISBURSEMENTS[LOAN_ID], 
+			        FACT_COLLECTIONS[LOAN_ID]
+			    )
+			```
+		formatString: General Date
+		lineageTag: 3c824f7e-d055-4c37-a80e-0edab0fed557
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Proportional Term' = ```
+			
+			    VAR prop=
+			        FACT_COLLECTIONS[_Repayment Days] * FACT_COLLECTIONS[_Payment %]
+			    RETURN
+			        IF( prop=BLANK(), 0, prop)
+			```
+		lineageTag: 37f8a0b1-32a6-48ee-997d-c204dfc8ba79
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Repayment Days' = ```
+			
+			    VAR pago_amex =
+			        DATEDIFF(FACT_COLLECTIONS[_Amex Payment Date], FACT_COLLECTIONS[PAYMENT_DATE], DAY )
+			    RETURN
+			        IF(pago_amex < 0, 1, pago_amex )
+			```
+		formatString: 0
+		lineageTag: 9df09f1c-41d4-47e2-a581-205af45e85cf
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Payment %' = ```
+			
+			    DIVIDE (
+			        FACT_COLLECTIONS[PRINCIPAL] + FACT_COLLECTIONS[_Proportional Interchange] + FACT_COLLECTIONS[ORDINARY_INTEREST_A] + FACT_COLLECTIONS[ORDINARY_INTEREST_B] + FACT_COLLECTIONS[PAST_DUE_INTEREST],
+			        FACT_COLLECTIONS[_Full Loan Payment]
+			    )
+			```
+		lineageTag: 9dc730b4-48e8-4fc4-b181-d10aadf8f692
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Full Loan Payment' = ```
+			
+			    CALCULATE (
+			        SUM ( FACT_COLLECTIONS[PRINCIPAL] ) + SUM ( FACT_COLLECTIONS[_Proportional Interchange] )
+			            + SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_A] )
+			            + SUM ( FACT_COLLECTIONS[ORDINARY_INTEREST_B] )
+			            + SUM ( FACT_COLLECTIONS[PAST_DUE_INTEREST] ),
+			        FILTER ( FACT_COLLECTIONS, FACT_COLLECTIONS[LOAN_ID] = EARLIER ( FACT_COLLECTIONS[LOAN_ID] ) )
+			    )
+			```
+		lineageTag: afc08486-1b01-4b52-9b37-0afe81e0c7fe
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FACT_COLLECTIONS = m
+		mode: import
+		queryGroup: FACTS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="FACT_COLLECTIONS",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

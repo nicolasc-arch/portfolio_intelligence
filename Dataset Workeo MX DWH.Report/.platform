@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Dataset Workeo MX DWH"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "958d2dc0-7c53-4c82-8bdf-a8d435141904"
+  }
+}

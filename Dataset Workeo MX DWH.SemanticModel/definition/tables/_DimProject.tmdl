@@ -1,0 +1,48 @@
+/// Tabla usada que contiene toda la información del proyecto. Se usa como selector
+/// 
+table _DimProject
+	lineageTag: 1f78288b-19cf-4398-ae7a-120b81af3228
+
+	column PROJECT
+		lineageTag: d5f9755c-dbfb-44d0-a9fa-38109bb59092
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PROJECT]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENCY
+		lineageTag: f92c85e7-6e49-4bec-9c3d-d1d79c60d05f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CURRENCY]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROJECT_ID
+		formatString: 0
+		lineageTag: cee47286-a9e4-428e-b94c-e3463dceb124
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PROJECT_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _DimProject = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "PROJECT", STRING,
+				    "CURRENCY", STRING,
+				    "PROJECT_ID", INTEGER,
+				    {
+				        { "Workeo MX Dollar", "USD", 1 },
+				        { "Workeo MX Pesos", "MXN", 2 },
+				        { "Gross Pay Dollar", "USD", 3 },
+				        { "Gross Pay Pesos", "MXN", 4 }
+				    }
+				)
+
+	annotation PBI_Id = c6527ec7bb96411bb8ad3969b3da4892
+

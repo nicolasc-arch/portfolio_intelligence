@@ -1,0 +1,26 @@
+table _ProfitabilityMeasures
+	lineageTag: dade4695-afc1-4186-92cc-00391352753e
+
+	column MEASURE
+		lineageTag: 3ba03345-6497-429d-a7ab-bbe1f35c0047
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MEASURE]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _ProfitabilityMeasures = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "MEASURE", STRING,
+				    {
+				        {"Total"},
+				        {"Interest"},
+				        {"Interchange"}
+				    }
+				)
+
+	annotation PBI_Id = 175461d17bd64a5f82933c522b8a30e6
+

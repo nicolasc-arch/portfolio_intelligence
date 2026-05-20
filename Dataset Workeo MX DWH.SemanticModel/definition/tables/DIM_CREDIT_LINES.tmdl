@@ -1,0 +1,212 @@
+/// Tabla usada para filtrar todos los reportes por el fondeador de la linea
+table DIM_CREDIT_LINES
+	lineageTag: fee15fc5-b497-405c-8623-d67ea6f0a962
+
+	column LINE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 42218f59-adc5-4695-944b-92dcc3c0f06c
+		summarizeBy: none
+		sourceColumn: LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CONTRACT_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 94fc8195-cde5-49ff-bb3e-bba624e66569
+		summarizeBy: count
+		sourceColumn: CONTRACT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: cbb70294-6d70-4b18-b562-c2d497ef66fa
+		summarizeBy: count
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FUNDER
+		dataType: string
+		lineageTag: 21bad1a5-7906-40b0-9d79-4b0d9a3d8046
+		summarizeBy: none
+		sourceColumn: FUNDER
+
+		annotation SummarizationSetBy = Automatic
+
+	column ASSIGNED
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 208c0a7d-1cda-4d22-8bb6-421ff00c9a8e
+		summarizeBy: none
+		sourceColumn: ASSIGNED
+
+		annotation SummarizationSetBy = Automatic
+
+	column FIRST_DISPOSITION
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c0635a68-9f9d-4287-ac18-7b36b59fc5f3
+		summarizeBy: none
+		sourceColumn: FIRST_DISPOSITION
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CURRENCY
+		dataType: string
+		lineageTag: 9f9e894b-39cc-419f-bbb1-aae50632e018
+		summarizeBy: none
+		sourceColumn: CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROJECT
+		dataType: string
+		lineageTag: bf11b879-48a9-4e7e-ad23-fe52757bdb7f
+		summarizeBy: none
+		sourceColumn: PROJECT
+
+		annotation SummarizationSetBy = Automatic
+
+	column STATUS
+		dataType: string
+		lineageTag: 4bb9367c-e531-4404-8176-e2a774a5a18d
+		summarizeBy: none
+		sourceColumn: STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_NAME
+		dataType: string
+		lineageTag: 42cae040-2c99-4be7-97d6-4634e8338b1c
+		summarizeBy: none
+		sourceColumn: PRODUCT_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column USABLE_LINE
+		dataType: double
+		lineageTag: 78e690a5-e49b-483d-a273-d427fb7202ff
+		summarizeBy: sum
+		sourceColumn: USABLE_LINE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STARTING_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5144c1b0-5cf1-4e58-8317-02373a5e8861
+		summarizeBy: none
+		sourceColumn: STARTING_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column APPROVED_AMOUNT
+		dataType: double
+		lineageTag: a8176490-8511-4823-9eff-adfef9e5f45a
+		summarizeBy: sum
+		sourceColumn: APPROVED_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DEBT_CAPACITY_CURRENCY
+		dataType: string
+		lineageTag: de6ef458-58fb-4d26-964f-4875556e3093
+		summarizeBy: none
+		sourceColumn: DEBT_CAPACITY_CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEBT_CAPACITY_AMOUNT
+		dataType: double
+		lineageTag: 9c174c4d-16c6-45b5-ba6e-da536318d8b2
+		summarizeBy: sum
+		sourceColumn: DEBT_CAPACITY_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_DEBT_AMOUNT
+		dataType: double
+		lineageTag: 62ba8fca-8227-4ba1-b2e5-71b73b2e3e99
+		summarizeBy: sum
+		sourceColumn: TOTAL_DEBT_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AVAILABLE_AMOUNT
+		dataType: double
+		lineageTag: 2bf7ee20-18ee-4447-ba22-12a37430ab0c
+		summarizeBy: sum
+		sourceColumn: AVAILABLE_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CONTRACT_STATUS
+		dataType: string
+		lineageTag: 0f1e2e2a-815d-4ce6-955d-eec069220d4e
+		summarizeBy: none
+		sourceColumn: CONTRACT_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column CONTRACT_SIGNED_AT
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 144d4cc9-c990-44e4-a337-f675dd725920
+		summarizeBy: none
+		sourceColumn: CONTRACT_SIGNED_AT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TOTAL_DEBT_AMOUNT_CAPITAL
+		dataType: double
+		lineageTag: 3c809d34-5a27-43ad-b9cd-0dae4fbc582d
+		summarizeBy: sum
+		sourceColumn: TOTAL_DEBT_AMOUNT_CAPITAL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Line_id_text = FORMAT('DIM_CREDIT_LINES'[LINE_ID], "0")
+		lineageTag: fcfd0472-6a19-40e7-94fd-4bd390102a3b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_CREDIT_LINES = m
+		mode: import
+		queryGroup: DIMENSIONS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="DIM_CREDIT_LINES",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

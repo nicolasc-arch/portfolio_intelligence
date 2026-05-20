@@ -1,0 +1,10 @@
+EVALUATE
+               SUMMARIZE (
+                    FACT_DISBURSEMENTS,
+                    FACT_DISBURSEMENTS[LOAN_ID],
+					DIM_CUSTOMER[CUSTOMER_NAME],
+                    "Fecha Pago Dinamica", [DO Payment Date],
+                    "Fecha de vencimiento", [DO Due Date],
+                    "Fecha Seleccionada", [DO Selected Date]
+                )
+

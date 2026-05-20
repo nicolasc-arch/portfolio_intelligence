@@ -1,0 +1,165 @@
+relationship 0be81d44-2d48-d831-f806-bd05bf9a514b
+	fromColumn: FACT_DISBURSEMENTS.ISSUE_DATE
+	toColumn: _DateDimension.Date
+
+relationship 694d8c2f-a070-e2cd-26fb-072b179f6e0d
+	fromColumn: DIM_EXCHANGE_RATE.DATE
+	toColumn: _DateDimension.Date
+
+relationship bced3f4c-5125-04d4-8b83-2f6e8b7752a7
+	fromColumn: FACT_COLLECTIONS.PAYMENT_DATE
+	toColumn: _DateDimension.Date
+
+relationship c5b8a1e7-a113-3506-ceea-b8f74d3368ca
+	fromColumn: FACT_COLLECTIONS.CUSTOMER_ID
+	toColumn: DIM_CUSTOMER.CUSTOMER_ID
+
+relationship 4a9d2938-dcee-24ba-41bc-5cd8e24ae04c
+	fromColumn: FACT_DISBURSEMENTS.CUSTOMER_ID
+	toColumn: DIM_CUSTOMER.CUSTOMER_ID
+
+relationship 0a5994cc-eff0-5671-0bb8-98c9dc690f61
+	fromColumn: FACT_BALANCES.CUSTOMER_ID
+	toColumn: DIM_CUSTOMER.CUSTOMER_ID
+
+relationship 58e0aa64-347a-777a-3b7a-ecb2bc14b7e8
+	fromColumn: FACT_BALANCES.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 951561fb-2276-4653-3617-7e4ed3224efe
+	fromColumn: FACT_DISBURSEMENTS.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 26fead5d-cc2d-04c4-b516-78335f2e7516
+	fromColumn: FACT_COLLECTIONS.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 4e9e2725-e348-4d11-8cb5-a71516159b3e
+	fromColumn: FACT_DISBURSEMENTS.RELATION_ID
+	toColumn: DIM_CARD_RELATION.RELATION_ID
+
+relationship 217ea475-fa26-399f-996f-bb952a705c5e
+	fromColumn: FACT_COLLECTIONS.RELATION_ID
+	toColumn: DIM_CARD_RELATION.RELATION_ID
+
+relationship 6b79b623-c6df-0a32-455d-a61e2f6486bb
+	fromColumn: FACT_BALANCES.RELATION_ID
+	toColumn: DIM_CARD_RELATION.RELATION_ID
+
+relationship 6aa784e5-1075-e1ac-bcbd-5a253f194cdd
+	fromColumn: FACT_BALANCES.PERIOD_DATE
+	toColumn: _DateDimension.Date
+
+relationship 27f3d3e7-f79a-42c3-dc05-9be20090ac5b
+	fromColumn: FACT_COLLECTIONS.LOAN_ID
+	toColumn: DIM_LOAN.LOAN_ID
+
+relationship 186c8b19-373b-2bba-495c-5f5cb90c920f
+	fromColumn: FACT_DISBURSEMENTS.LOAN_ID
+	toColumn: DIM_LOAN.LOAN_ID
+
+relationship 34309345-e4e4-2ab7-f54e-f609bca4b893
+	fromColumn: BALANCES_SNAPSHOT.PERIOD_DATE
+	toColumn: _DateDimension.Date
+
+relationship eeb04e44-21c5-62ed-34b3-b9d0cfe41a88
+	fromColumn: BALANCES_SNAPSHOT.RELATION_ID
+	toColumn: DIM_CARD_RELATION.RELATION_ID
+
+relationship aba18a22-5cf9-cd0c-660a-05ed2b740a29
+	fromColumn: BALANCES_SNAPSHOT.CUSTOMER_ID
+	toColumn: DIM_CUSTOMER.CUSTOMER_ID
+
+relationship e6dba267-5621-f836-e51a-08073a489179
+	fromColumn: BALANCES_SNAPSHOT.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 4c72b70a-4254-c145-c59d-61d9bb510797
+	fromColumn: FACT_BALANCES.LOAN_ID
+	toColumn: DIM_LOAN.LOAN_ID
+
+relationship 5b220960-2016-9549-17d2-d1930be23322
+	isActive: false
+	fromColumn: FACT_DISBURSEMENTS.LOAN_STATUS_DATE
+	toColumn: _DateDimension.Date
+
+relationship d1ba78b8-1b42-249d-5520-4b21ea87aa5c
+	fromColumn: FACT_BALANCES.BUCKET
+	toColumn: _BucketsDelinquency.BUCKET
+
+relationship beb6a0ed-7ee2-311e-f906-5234089d15ca
+	fromColumn: BALANCES_SNAPSHOT.BUCKET
+	toColumn: _BucketsDelinquency.BUCKET
+
+relationship 7f665fdc-e78c-318c-cd34-eeb2da334038
+	fromColumn: BALANCES_SNAPSHOT.'_Overdue Days'
+	toColumn: _OrdFr.'BUCKETS FLOW RATES'
+
+relationship 363afdbe-9358-d6ca-63df-a08a9d59727f
+	isActive: false
+	fromColumn: BALANCES_SNAPSHOT.'_Point in Time Order'
+	toColumn: _OrdFr.ORDER
+
+relationship ee132a3e-ca8c-83cc-0445-f69166f47ed8
+	isActive: false
+	fromColumn: BALANCES_SNAPSHOT._Actual_Order_Minus_1
+	toColumn: _OrdFr.ORDER
+
+relationship def718e2-18a3-fc2b-05a5-9f0788078941
+	fromColumn: FACT_COLLECTIONS.PROJECT_ID
+	toColumn: _DimProject.PROJECT_ID
+
+relationship 03c83c56-e724-1de0-b8f5-709c8cc939c5
+	fromColumn: FACT_DISBURSEMENTS.PROJECT_ID
+	toColumn: _DimProject.PROJECT_ID
+
+relationship e0c77a5a-ca7c-25cf-a10d-20b22af2e42e
+	fromColumn: FACT_BALANCES.PROJECT_ID
+	toColumn: _DimProject.PROJECT_ID
+
+relationship f3ba5661-3307-2435-c589-21d2bd17dae3
+	fromColumn: BALANCES_SNAPSHOT.PROJECT_ID
+	toColumn: _DimProject.PROJECT_ID
+
+relationship 6f774c46-4487-5470-8edd-ce63dfcd6b8e
+	isActive: false
+	fromColumn: DIM_CUSTOMER.CUSTOMER_APPROVAL
+	toColumn: _DateDimension.Date
+
+relationship f263db34-d2f6-0ed5-811f-005baf7c7e0f
+	isActive: false
+	fromColumn: DIM_CARD_RELATION.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 036b427b-0192-aed7-b89e-458b486bb0c5
+	fromColumn: FACT_LINE_CONDITION.CUSTOMER_ID
+	toColumn: DIM_CUSTOMER.CUSTOMER_ID
+
+relationship 27739dda-d13b-6cf4-f727-184197e26e86
+	fromColumn: FACT_LINE_CONDITION.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 8ae4341c-59ec-cca7-7590-2357f22af7f1
+	fromColumn: BALANCES_SNAPSHOT.LOAN_ID
+	toColumn: DIM_LOAN.LOAN_ID
+
+relationship 0e70f6b2-c1e7-631d-b377-802f2324ac0a
+	fromColumn: _Profitability.CUSTOMER_ID
+	toColumn: DIM_CUSTOMER.CUSTOMER_ID
+
+relationship 9cb32d30-8418-ffad-a44c-569406e7d3b0
+	fromColumn: _Profitability.'_Issue Date'
+	toColumn: _DateDimension.Date
+
+relationship e4416431-7c30-d408-d261-a792263a6881
+	fromColumn: _Profitability.LINE_ID
+	toColumn: DIM_CREDIT_LINES.LINE_ID
+
+relationship 4d9a51bd-13f9-b51b-decb-314437450376
+	fromColumn: _Profitability.RELATION_ID
+	toColumn: DIM_CARD_RELATION.RELATION_ID
+
+relationship 8810dafd-b812-4cc4-de9c-a4bf88df8bbb
+	fromColumn: _Profitability.PROJECT_ID
+	toColumn: _DimProject.PROJECT_ID
+

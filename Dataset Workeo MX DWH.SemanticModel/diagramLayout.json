@@ -1,0 +1,353 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 1248.6667258415694,
+        "y": 1047.5563399167554
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1112.0598455563681,
+            "y": 489.32665064001287
+          },
+          "nodeIndex": "_DateDimension",
+          "nodeLineageTag": "17d190b0-14fd-430b-978b-9dd9055661c5",
+          "size": {
+            "height": 200,
+            "width": 310.76764333333335
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 816.18647848944954,
+            "y": 1095.2872268825554
+          },
+          "nodeIndex": "FACT_DISBURSEMENTS",
+          "nodeLineageTag": "f5fc0f31-5ae2-4bde-8ba5-32bc16e4fa89",
+          "size": {
+            "height": 359.19493938781528,
+            "width": 252.18978805255574
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 1198.7984931444846,
+            "y": 1106.514139671807
+          },
+          "nodeIndex": "FACT_COLLECTIONS",
+          "nodeLineageTag": "dc405bc3-4a6e-48c7-8b89-b92d35772d6c",
+          "size": {
+            "height": 368.38098606576989,
+            "width": 297.92135653974151
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 2498.3662960307934,
+            "y": 894.72024492309629
+          },
+          "nodeIndex": "_CurrencySelector",
+          "nodeLineageTag": "901df767-1a61-41ca-b03b-e1606c733c25",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 1550.6588651015186,
+            "y": 509.84752750175835
+          },
+          "nodeIndex": "DIM_EXCHANGE_RATE",
+          "nodeLineageTag": "ff75731b-76c8-49ea-a6a6-ff8533d5fe95",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 460.96705184982767,
+            "y": 1077.2887370709457
+          },
+          "nodeIndex": "FACT_BALANCES",
+          "nodeLineageTag": "e0bd145b-f84e-4862-8a68-3cf2902056f7",
+          "size": {
+            "height": 362.512171186459,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 2201.7179750688597,
+            "y": 985.46505159410208
+          },
+          "nodeIndex": "_MeasureSelector",
+          "nodeLineageTag": "f768f82d-a6f6-45f3-b619-156da0ea56ac",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 20.6838273298019,
+            "y": 1759.7070213903373
+          },
+          "nodeIndex": "_BucketsDelinquency",
+          "nodeLineageTag": "6efb623b-0f9d-4f8c-9b0e-abc2b55c41f9",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 469.36377402242795,
+            "y": 1687.3358907674681
+          },
+          "nodeIndex": "DIM_CARD_RELATION",
+          "nodeLineageTag": "80fbc793-0cfd-433e-b12d-f8c12594ae8c",
+          "size": {
+            "height": 300,
+            "width": 326.28169116373158
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 808.26032950302852,
+            "y": 521.00075913950639
+          },
+          "nodeIndex": "DIM_CREDIT_LINES",
+          "nodeLineageTag": "fee15fc5-b497-405c-8623-d67ea6f0a962",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 1550.530232248781,
+            "y": 1504.9344545322731
+          },
+          "nodeIndex": "DIM_CUSTOMER",
+          "nodeLineageTag": "3bda3e9a-c6aa-4306-a41a-bf404328e76f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 2195.4904955776533,
+            "y": 1389.9417970848015
+          },
+          "nodeIndex": "_DynamicField",
+          "nodeLineageTag": "1880b335-c08e-47f2-a719-0db97a1e9681",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1083.4615062762489,
+            "y": 1775.9138345624572
+          },
+          "nodeIndex": "DIM_LOAN",
+          "nodeLineageTag": "5dbf85f9-c94a-4f1e-beb1-467550c83f83",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 24
+        },
+        {
+          "location": {
+            "x": 92.2816911637316,
+            "y": 1167.1197616012139
+          },
+          "nodeIndex": "BALANCES_SNAPSHOT",
+          "nodeLineageTag": "ce204fc8-178f-450f-99a3-e5d0b79fef01",
+          "size": {
+            "height": 300,
+            "width": 251.50170004829386
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 2476.4500988360574,
+            "y": 1364.1150552492807
+          },
+          "nodeIndex": "_MEASURES",
+          "size": {
+            "height": 72,
+            "width": 234
+          },
+          "zIndex": 3,
+          "expandedHeight": 200
+        },
+        {
+          "location": {
+            "x": 2192.7414733937389,
+            "y": 744.54301961712747
+          },
+          "nodeIndex": "_ExchangeType",
+          "nodeLineageTag": "bed47e2b-7b28-4e91-8553-8675a50094ab",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 59.454860798109522,
+            "y": 554.0001912971527
+          },
+          "nodeIndex": "_OrdFr",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 474.13696494468985,
+            "y": 622.46645750333289
+          },
+          "nodeIndex": "_DimProject",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 2476.751193142914,
+            "y": 1164.2839100812371
+          },
+          "nodeIndex": "_OutstandingBreakdown",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 2190.0221632693492,
+            "y": 1151.8553116501494
+          },
+          "nodeIndex": "_OutstandingBreakdownFR",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1544.8408028473823,
+            "y": 746.13408325788134
+          },
+          "nodeIndex": "_Profitability",
+          "nodeLineageTag": "757352d5-700f-4302-92c5-ef25ff450c19",
+          "size": {
+            "height": 330.46721854182738,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 2740.0673658131122,
+            "y": 1116.8519115535614
+          },
+          "nodeIndex": "_ProfitabilityMeasures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 2510.153809849573,
+            "y": 545.45899643984319
+          },
+          "nodeIndex": "DIM_CUSTOMER_DEBT_CAPACITY",
+          "nodeLineageTag": "9c85f12f-5116-4817-a2c6-27575b573041",
+          "size": {
+            "height": 299.04808189281789,
+            "width": 234
+          },
+          "zIndex": 25
+        },
+        {
+          "location": {
+            "x": 1896.7939164643219,
+            "y": 1080.8519115535614
+          },
+          "nodeIndex": "FACT_LINE_CONDITION",
+          "nodeLineageTag": "1948e286-7377-4353-96c2-f426be12ebc8",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 3003.3835384833105,
+            "y": 920.8527593081792
+          },
+          "nodeIndex": "_ClientStatus",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3266.6997111535088,
+            "y": 812.11350361039854
+          },
+          "nodeIndex": "FR_Slicer_Table",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 62.851037154372293,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

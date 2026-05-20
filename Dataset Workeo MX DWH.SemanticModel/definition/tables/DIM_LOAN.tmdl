@@ -1,0 +1,186 @@
+table DIM_LOAN
+	lineageTag: 5dbf85f9-c94a-4f1e-beb1-467550c83f83
+
+	column LOAN_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 6565f45a-95bd-485f-bb2a-7ce34f9bba6d
+		summarizeBy: none
+		sourceColumn: LOAN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOAN_STATUS
+		dataType: string
+		lineageTag: 1bde7fe5-af95-4cbb-a925-3d1f55cab248
+		summarizeBy: none
+		sourceColumn: LOAN_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENCY
+		dataType: string
+		lineageTag: 232721ca-03ce-4ce1-83e9-31b18262110a
+		summarizeBy: none
+		sourceColumn: CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISSUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 00e69669-643b-4221-b695-012d2d72be35
+		summarizeBy: none
+		sourceColumn: ISSUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LAST_PAYMENT_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 57206c93-5bc9-4518-bce7-a7f90eeec167
+		summarizeBy: none
+		sourceColumn: LAST_PAYMENT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PAYMENT_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: db3808fe-ffee-4984-af1c-1790ec14718c
+		summarizeBy: none
+		sourceColumn: PAYMENT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column '_Text Loan ID' = ```
+			
+			    FORMAT ( DIM_LOAN[LOAN_ID], "0" )
+			```
+		lineageTag: 56562fae-4301-4731-aba8-10c88563d3dd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column DUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1df34a66-bbfb-42e0-b77a-487cf3bfcccb
+		summarizeBy: none
+		sourceColumn: DUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column REFERENCE_NUMBER
+		dataType: string
+		lineageTag: 94b50923-57ae-4a14-a32d-f877005693ab
+		summarizeBy: none
+		sourceColumn: REFERENCE_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMISSION_GP
+		dataType: double
+		lineageTag: fe18244d-280a-45af-9eae-ceb673d29cbc
+		summarizeBy: sum
+		sourceColumn: COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VAT_COMMISSION_GP
+		dataType: double
+		lineageTag: 934a9307-f3ea-4cf6-8626-4e7ca0b4ce8d
+		summarizeBy: sum
+		sourceColumn: VAT_COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TERM
+		dataType: int64
+		formatString: 0
+		lineageTag: a4297dec-46e6-4c0c-85af-3356345bc248
+		summarizeBy: sum
+		sourceColumn: TERM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOAN_STATUS_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4d06bd3e-2cb8-4538-8b25-43db3bd00470
+		summarizeBy: none
+		sourceColumn: LOAN_STATUS_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ORDINARY_INTEREST_A1
+		dataType: double
+		lineageTag: f23ba5e3-9953-4fe2-9806-5b4dee8c77b3
+		summarizeBy: sum
+		sourceColumn: ORDINARY_INTEREST_A1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VAT_ORDINARY_INTEREST_A1
+		dataType: double
+		lineageTag: 4721c91d-64d9-48c4-bd11-ff0a3f95e145
+		summarizeBy: sum
+		sourceColumn: VAT_ORDINARY_INTEREST_A1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CUSTOMER_ID_UNIFIED
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f97e322-012a-44ed-abb5-fb541ca9629d
+		summarizeBy: sum
+		sourceColumn: CUSTOMER_ID_UNIFIED
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAX_DUE_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1d2268db-0388-478e-b4c6-e6bf239b499f
+		summarizeBy: none
+		sourceColumn: MAX_DUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition DIM_LOAN = m
+		mode: import
+		queryGroup: DIMENSIONS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="DIM_LOAN",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

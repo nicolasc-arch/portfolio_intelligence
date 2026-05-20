@@ -1,0 +1,63 @@
+table _DynamicField
+	lineageTag: 1880b335-c08e-47f2-a719-0db97a1e9681
+
+	column DynamicField
+		lineageTag: 2e678d1f-21be-4eb0-a11c-dc23cf8bb030
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'DynamicField Order'
+
+		relatedColumnDetails
+			groupByColumn: 'DynamicField Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DynamicField Fields'
+		isHidden
+		lineageTag: 5ed2dbbf-b17a-4af2-ba2e-124591f139d0
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'DynamicField Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DynamicField Order'
+		isHidden
+		formatString: 0
+		lineageTag: 763e758d-f950-479b-8324-542298ead16b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _DynamicField = calculated
+		mode: import
+		source = ```
+				{
+				    ( "Client", 
+				        NAMEOF ( 'DIM_CUSTOMER'[CUSTOMER_NAME] ), 0),
+				    ( "Industry", 
+				        NAMEOF ( 'DIM_CUSTOMER'[MAIN_ACTIVITY] ), 1),
+				    ( "Client Age", 
+				        NAMEOF ( 'DIM_CUSTOMER'[_CUSTOMER_AGE]), 3),
+				    ( "Location", 
+				        NAMEOF ( 'DIM_CUSTOMER'[LOCATION_STATE] ), 4),
+				    ( "New/Existing Client", 
+				        NAMEOF ( FACT_DISBURSEMENTS[_First/Subsequent Transaction] ), 6),
+				    ( "Daily", 
+				        NAMEOF ( _DateDimension[Date] ), 10),
+				    ( "Monthly", 
+				        NAMEOF ( _DateDimension[Period] ), 11),
+				    ( "Weekly", 
+				        NAMEOF ( _DateDimension[Week of the year] ), 12)
+				    }
+				```
+
+	annotation PBI_Id = 47d99b3b612d4f91a47c2ea6a9a30f0e
+

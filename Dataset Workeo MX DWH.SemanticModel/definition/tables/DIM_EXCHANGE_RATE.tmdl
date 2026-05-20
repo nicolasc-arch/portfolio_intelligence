@@ -1,0 +1,67 @@
+/// La tabla es usada en:
+/// Informe: Todos los reportes
+/// 
+/// Detalles Generales: Tabla con la lista de monedas y su efecto de cambio multimoneda a lo largo del tiempo. Tiene la funcionalidad de ser usado para el tipo de cambio de moneda que se quiera usar y cambiar cuando sea necesario.
+/// 
+/// Fuente Principal: Consulta "Exchange Rate MXN To USD".
+/// 
+/// Area Encargada de Actualizacion: Arquitectura de Datos.
+/// 
+/// Periodicidad: Diaria.
+table DIM_EXCHANGE_RATE
+	lineageTag: ff75731b-76c8-49ea-a6a6-ff8533d5fe95
+
+	column FROM
+		dataType: string
+		lineageTag: efb2701e-a52a-462f-b271-cbfb0cbdb006
+		summarizeBy: none
+		sourceColumn: FROM
+
+		annotation SummarizationSetBy = Automatic
+
+	column TO
+		dataType: string
+		lineageTag: 2879e3f3-c965-4ea1-be88-08696537d2b8
+		summarizeBy: none
+		sourceColumn: TO
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALUE
+		dataType: double
+		lineageTag: 4190c3ea-b9f2-4cc4-90d3-8dc71bf9f484
+		summarizeBy: sum
+		sourceColumn: VALUE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: a2525fed-fee9-4f67-8af7-2a74f5c23469
+		summarizeBy: none
+		sourceColumn: DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition DIM_EXCHANGE_RATE = m
+		mode: import
+		queryGroup: DIMENSIONS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="DIM_EXCHANGE_RATE",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

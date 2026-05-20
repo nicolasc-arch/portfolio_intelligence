@@ -1,0 +1,35 @@
+table _ExchangeType
+	lineageTag: bed47e2b-7b28-4e91-8553-8675a50094ab
+
+	column TYPE_EXCHANGE
+		lineageTag: 2eef933c-bfab-422b-945f-fa1afff7e382
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [TYPE_EXCHANGE]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TYPE_EXCHANGE_ID
+		formatString: 0
+		lineageTag: a88f697f-6161-41a6-ad70-e7c9f1d9f8c9
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [TYPE_EXCHANGE_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _ExchangeType = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "TYPE_EXCHANGE", STRING,
+				    "TYPE_EXCHANGE_ID", INTEGER,
+				    {
+				        {"Reported Event",1},
+				        {"Last Closing",2}
+				    }
+				)
+
+	annotation PBI_Id = 143f20ab1e1b470dbb9cc6d09c97551c
+

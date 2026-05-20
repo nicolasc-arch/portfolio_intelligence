@@ -1,0 +1,161 @@
+/// Tabla usada para filtrar todos los reportes por nombre del grupo al que pertenece
+table DIM_CUSTOMER
+	lineageTag: 3bda3e9a-c6aa-4306-a41a-bf404328e76f
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 761e8b28-6b12-4e1c-a0e5-ac5dcc245163
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_NAME
+		dataType: string
+		lineageTag: dbc6ab01-22e4-452b-adee-2290200994ba
+		summarizeBy: none
+		sourceColumn: CUSTOMER_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column RFC
+		dataType: string
+		lineageTag: 4ce6c1a9-0f47-48af-a16e-4776f0afcd64
+		summarizeBy: none
+		sourceColumn: RFC
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAIN_ACTIVITY
+		dataType: string
+		lineageTag: 4a814066-654d-4828-85ec-a6ed79080322
+		summarizeBy: none
+		sourceColumn: MAIN_ACTIVITY
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOCATION_STATE
+		dataType: string
+		lineageTag: 25ecd410-236f-47b9-9d7f-b2215ae6b2ee
+		summarizeBy: none
+		sourceColumn: LOCATION_STATE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ECONOMIC_ACTIVITY
+		dataType: string
+		lineageTag: 41cdeccd-2542-4312-be70-e732032dffbe
+		summarizeBy: none
+		sourceColumn: ECONOMIC_ACTIVITY
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_APPROVAL
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 63707cbe-0779-44b0-8b2c-7a9d8430bf3a
+		summarizeBy: none
+		sourceColumn: CUSTOMER_APPROVAL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column _CUSTOMER_AGE =
+			
+			VAR AssignDate = DIM_CUSTOMER[CUSTOMER_APPROVAL]
+			VAR MonthsDiff =
+			    DATEDIFF (
+			        AssignDate,
+			        TODAY (),
+			        MONTH
+			    )
+			RETURN
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( AssignDate ), "No Aging",
+			    MonthsDiff >= 0 && MonthsDiff <= 1, "0M - 1M",
+			    MonthsDiff >= 2 && MonthsDiff <= 6, "1M - 6M",
+			    MonthsDiff >= 7 && MonthsDiff <= 12, "6M - 12M",
+			    MonthsDiff >= 13 && MonthsDiff <= 18, "12M - 18M",
+			    MonthsDiff > 18, "18M+",
+			    "Error"
+			)
+		lineageTag: f93d3139-6964-4264-a49a-5d29b9a46411
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID_UNIFIED
+		dataType: int64
+		formatString: 0
+		lineageTag: be18e3d0-1067-4e0a-8474-14627a636401
+		summarizeBy: sum
+		sourceColumn: CUSTOMER_ID_UNIFIED
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_NAME_UNIFIED
+		dataType: string
+		lineageTag: b5b1aa0f-938f-44c4-9cd1-d5348c9956c4
+		summarizeBy: none
+		sourceColumn: CUSTOMER_NAME_UNIFIED
+
+		annotation SummarizationSetBy = Automatic
+
+	column GROUP_NAME
+		dataType: string
+		lineageTag: 43e63ec2-44e5-4030-a933-c6f5d2f6ae89
+		summarizeBy: none
+		sourceColumn: GROUP_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column DATE_WO
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 89aea84f-3b98-419e-94b3-35e887e09c42
+		summarizeBy: none
+		sourceColumn: DATE_WO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DATE_DB
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 69d0a897-e612-4c56-9b3c-911dce69e4da
+		summarizeBy: none
+		sourceColumn: DATE_DB
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CURRENT_STATUS
+		dataType: string
+		lineageTag: be0063fd-a0de-4c5c-8bd9-6582498c75d7
+		summarizeBy: none
+		sourceColumn: CURRENT_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_CUSTOMER = m
+		mode: import
+		queryGroup: DIMENSIONS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="DIM_CUSTOMER",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,131 @@
+table DIM_CARD_RELATION
+	lineageTag: 80fbc793-0cfd-433e-b12d-f8c12594ae8c
+
+	column RELATION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: e9745d4d-064b-4334-9ddb-6ab08aa5a05a
+		summarizeBy: none
+		sourceColumn: RELATION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 69bded73-dc43-49fb-8276-502d0d356d68
+		summarizeBy: count
+		sourceColumn: LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CARD_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: f419ac17-13cb-421d-a714-a30d6a07d6dd
+		summarizeBy: count
+		sourceColumn: CARD_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CARD_NUMBER
+		dataType: string
+		lineageTag: 704d5102-b6bf-424c-8fc0-9607c1ea7aba
+		summarizeBy: none
+		sourceColumn: CARD_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column CARD_PROGRAM
+		dataType: string
+		lineageTag: bc0d17e5-6063-49f5-bbbc-e76cb636f6f0
+		summarizeBy: none
+		sourceColumn: CARD_PROGRAM
+
+		annotation SummarizationSetBy = Automatic
+
+	column CARD_PROGRAM_DESCRIPTION
+		dataType: string
+		lineageTag: ff546634-ee03-4527-90b5-7f49fce8dfbb
+		summarizeBy: none
+		sourceColumn: CARD_PROGRAM_DESCRIPTION
+
+		annotation SummarizationSetBy = Automatic
+
+	column RELATION_STATUS
+		dataType: string
+		lineageTag: 93df8646-dd3e-4f56-b8fd-bd54e2475985
+		summarizeBy: none
+		sourceColumn: RELATION_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column RELATION_CREATION_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9f96d290-725a-41d2-bb6b-160ecb7b07e4
+		summarizeBy: none
+		sourceColumn: RELATION_CREATION_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MERCHANT
+		dataType: string
+		lineageTag: 3a7c94ea-a2af-4323-b732-18eadd162bb6
+		summarizeBy: none
+		sourceColumn: MERCHANT
+
+		annotation SummarizationSetBy = Automatic
+
+	column MERCHANT_ID
+		dataType: string
+		lineageTag: 005c8570-903a-4b3e-ae38-8e7c403d2d2e
+		summarizeBy: none
+		sourceColumn: MERCHANT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMMERCE_CODE
+		dataType: string
+		lineageTag: 83c25b91-8ef3-4258-a0e8-aaf1cef0466f
+		summarizeBy: none
+		sourceColumn: COMMERCE_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column PERCENTAGE_INTERCHANGE
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c2821d07-f067-41a3-9408-e3736b041939
+		summarizeBy: sum
+		sourceColumn: PERCENTAGE_INTERCHANGE
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPP
+		dataType: string
+		lineageTag: 9b8d8f36-6101-45b5-b043-0a6ce9770c3b
+		summarizeBy: none
+		sourceColumn: BPP
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_CARD_RELATION = m
+		mode: import
+		queryGroup: DIMENSIONS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="DIM_CARD_RELATION",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

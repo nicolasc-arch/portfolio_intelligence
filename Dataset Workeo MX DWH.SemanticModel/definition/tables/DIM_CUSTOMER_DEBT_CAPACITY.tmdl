@@ -1,0 +1,91 @@
+table DIM_CUSTOMER_DEBT_CAPACITY
+	lineageTag: 9c85f12f-5116-4817-a2c6-27575b573041
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: aa55cfb8-d08f-4323-8cd9-80bc3db6581c
+		summarizeBy: count
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AMOUNT
+		dataType: double
+		lineageTag: 116ded1b-03e1-4ea1-9512-959e803dbbb7
+		summarizeBy: sum
+		sourceColumn: AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CURRENCY
+		dataType: string
+		lineageTag: eee44448-82e8-4542-b3e4-170e8d17f072
+		summarizeBy: none
+		sourceColumn: CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 30461b35-29e1-4fd3-abc4-4b8b95512225
+		summarizeBy: none
+		sourceColumn: CREATED_AT
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEBT_CAPACITY_STATUS
+		dataType: string
+		lineageTag: 3efa68ac-af08-4069-9569-d287da69a91e
+		summarizeBy: none
+		sourceColumn: DEBT_CAPACITY_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEBT_CAPACITY_CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 95df3c43-062e-4c43-9927-c1637a300fae
+		summarizeBy: none
+		sourceColumn: DEBT_CAPACITY_CREATED_AT
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROPOSAL_CREATED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: df3d838b-0c28-4bcb-a548-16df4dcaede6
+		summarizeBy: none
+		sourceColumn: PROPOSAL_CREATED_AT
+
+		annotation SummarizationSetBy = Automatic
+
+	column RANK_NN
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e970843-3395-4f82-9e80-7f05e7093f7d
+		summarizeBy: sum
+		sourceColumn: RANK_NN
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_CUSTOMER_DEBT_CAPACITY = m
+		mode: import
+		queryGroup: DIMENSIONS
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="DIM_CUSTOMER_DEBT_CAPACITY",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "8e05fe6fdb742367d964",
+  "position": {
+    "x": 41.550585952234385,
+    "y": 30.741477963584142,
+    "z": 20001,
+    "height": 171.87280861458407,
+    "width": 170.35740240416098,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "image",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "imageUrl": {
+              "expr": {
+                "ResourcePackageItem": {
+                  "PackageName": "RegisteredResources",
+                  "PackageType": 1,
+                  "ItemName": "KEO_CAPITAL_SHORT_LOGO_GREEN14002571594373203.png"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "f9c374d46dd0f0f759fb",
+  "howCreated": "InsertVisualButton"
+}

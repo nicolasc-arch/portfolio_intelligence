@@ -1,0 +1,46 @@
+/// La tabla es usada en: Varios Reportes.
+/// 
+/// Detalles Generales: Tabla con lista de medidas a interés en el informe correspondiente (P To P, HT Outstanding, Ticket Size, Commercial Performance, Commercial Analysis). Tiene la funcionalidad de Tabla auxiliar.
+/// 
+/// Fuente Principal: Datos especificados Power BI
+/// 
+/// Area Encargada de Actualizacion: Portfolio Intelligence
+/// 
+/// Periodicidad: Unica vez por definicion.
+table _MeasureSelector
+	lineageTag: f768f82d-a6f6-45f3-b619-156da0ea56ac
+
+	column MEASURE
+		dataType: string
+		lineageTag: 945c10f8-2605-4823-aec2-c68877125619
+		summarizeBy: none
+		sourceColumn: MEASURE
+
+		annotation SummarizationSetBy = Automatic
+
+	column MEASURE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: ed4fe4a3-f122-4c4f-8b99-cf7029e525f3
+		summarizeBy: count
+		sourceColumn: MEASURE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _MeasureSelector = m
+		mode: import
+		queryGroup: AUX_TABLES
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="_MeasureSelector",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+table _OutstandingBreakdown
+	lineageTag: d1053d68-7ee0-4221-a7d7-c7bfa84a4b40
+
+	column 'Outstanding Breakdown'
+		lineageTag: 75cb98ba-96ff-4ec0-80af-eb26b84b3f03
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Outstanding Breakdown Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Outstanding Breakdown Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Outstanding Breakdown Fields'
+		isHidden
+		lineageTag: 70ad04d2-a2e4-4049-be05-989cceeb342c
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Outstanding Breakdown Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Outstanding Breakdown Order'
+		isHidden
+		formatString: 0
+		lineageTag: cf6acca3-b826-43cf-b90a-4c1729fbad56
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _OutstandingBreakdown = calculated
+		mode: import
+		source =
+				{
+				    ("Principal", NAMEOF('_MEASURES'[Principal Outstanding Dynamic EOM/PIT]), 0),
+				    ("Interest A", NAMEOF('_MEASURES'[Interest A Receivables Dynamic EOM/PIT]), 1),
+				    ("Interest B", NAMEOF('_MEASURES'[Interest B Receivables Dynamic EOM/PIT]), 2),
+				    ("Interest Past Due", NAMEOF('_MEASURES'[Interest Past Due Receivables Dynamic EOM/PIT]), 3),
+				    ("GP Fee", NAMEOF('_MEASURES'[GP Fee Receivables Dynamic EOM/PIT]), 4),
+				    ("Taxes", NAMEOF('_MEASURES'[Taxes Receivables Dynamic EOM/PIT]), 5),
+				    ("Total", NAMEOF('_MEASURES'[Total Receivables Dynamic EOM/PIT]), 6)
+				   }
+
+	annotation PBI_Id = a7e8d6b2f3c44474b7f204001a910ee6
+

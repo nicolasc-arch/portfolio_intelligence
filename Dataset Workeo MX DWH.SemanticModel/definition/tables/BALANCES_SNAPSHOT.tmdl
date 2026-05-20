@@ -1,0 +1,512 @@
+/// La tabla es usada en: Outstanding
+/// 
+/// Detalles Generales: Cuenta con la información de los saldos de los prestamos a cada cierre de mes, cumple el rol de simular un CUBO OLAP en donde encontremos diferentes métricas a validar. De igual manera, cuenta con información de los intereses devengados a la fecha de cierre.
+/// 
+/// Fuente Principal: Excel “Historical Balances” 
+/// 
+/// Area Encargada de Actualizacion: Finanzas y Portfolio Intelligence
+/// 
+/// Periodicidad: Mensual, Finanzas se encarga de alimentar la información de los cierres del mes y añadir un valor de “Fecha de cierre”. De igual manera, Portfolio Intelligence se encarga de validar que esta información no genere problemas en el cargue de información y en las transformaciones.
+table BALANCES_SNAPSHOT
+	lineageTag: ce204fc8-178f-450f-99a3-e5d0b79fef01
+
+	measure Measure
+		lineageTag: 789d81f9-5fd3-434e-8f09-f4e579d9a8d4
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	column DUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 08a010cc-6b18-40eb-a453-3a4df357fcb3
+		summarizeBy: none
+		sourceColumn: DUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PROJECT_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b42acc1-2f63-44db-b24d-8cda46ca03a0
+		summarizeBy: none
+		sourceColumn: PROJECT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Overdue Days' =
+			VAR OverdueDays =
+			    DATEDIFF (
+			        'BALANCES_SNAPSHOT'[MAX_DUE_DATE],
+			        'BALANCES_SNAPSHOT'[PERIOD_DATE],
+			        DAY
+			    )
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    'BALANCES_SNAPSHOT'[TOTAL_OUTSTANDING] = 0, "Paid",
+			    OverdueDays <= 0, "Current",
+			    OverdueDays <= 30, "1 - 30",
+			    OverdueDays <= 60, "31 - 60",
+			    OverdueDays <= 90, "61 - 90",
+			    OverdueDays <= 120, "91 - 120",
+			    OverdueDays <= 150, "121 - 150",
+			    OverdueDays <= 180, "151 - 180",
+			    OverdueDays > 180, "> 180",
+			    "Error"
+			)
+		lineageTag: a4b8c5fe-e48b-4a75-ba5f-5a30e49d1d7c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Point in Time Order' = ```
+			
+			VAR CurrentBucket = 
+			    CALCULATE (
+			        MAXX ( _OrdFr, _OrdFr[Order] )
+			    )
+			RETURN 
+			    SWITCH ( TRUE (), CurrentBucket = BLANK (),  0, CurrentBucket )
+			```
+		formatString: 0
+		lineageTag: 2f9eb014-82c6-43a4-a789-c2f026f6b05d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column _Actual_Order_Minus_1 = ```
+			
+			VAR PointInTime = [_Point in Time Order]
+			-- Obtenemos el máximo de días de mora para el contexto actual (Cliente/Loan/Periodo)
+			
+			RETURN
+			IF ( 
+			    PointInTime = 8,
+			    -- EXCEPCIÓN: Si es 8, verificamos los días de mora
+			    IF ( 'BALANCES_SNAPSHOT'[DAYS_PAST_DUE] < 210, 7, 8 ), 
+			    
+			    -- CASO GENERAL: Si no es 8, simplemente restamos 1 (con seguro para no bajar de 0)
+			    VAR Result = PointInTime - 1
+			    RETURN IF ( Result < 0, 0, Result )
+			)
+			```
+		formatString: 0
+		lineageTag: 611d41c3-be8c-4791-9853-3e8c71e941a6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Due Days' = ```
+			SWITCH (
+			    TRUE (),
+			    'BALANCES_SNAPSHOT'[LOAN_STATUS] = "NA", 
+			    0,
+			    DATEDIFF (
+			        'BALANCES_SNAPSHOT'[MAX_DUE_DATE],
+			        'BALANCES_SNAPSHOT'[PERIOD_DATE],
+			        DAY
+			    )
+			)
+			```
+		formatString: 0
+		lineageTag: 8bd41214-0a73-4df6-8690-38faa1322e01
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Buckets Delinquency' = ```
+			
+			    SWITCH (
+			        TRUE(),
+			            CALCULATE (
+			                COUNTROWS ( 'BALANCES_SNAPSHOT' ),
+			                ALLEXCEPT ( 'BALANCES_SNAPSHOT',  'BALANCES_SNAPSHOT'[PERIOD_DATE], 'BALANCES_SNAPSHOT'[GROUP_NAME] ),
+			                'BALANCES_SNAPSHOT'[_Due Days] > 180
+			            ) > 0, "Write off",
+			            // 'BALANCES_SNAPSHOT'[_Due Days] > 30 && 'BALANCES_SNAPSHOT'[_Due Days] <= 60, "31-60",
+			            // 'BALANCES_SNAPSHOT'[_Due Days] >= 1 && 'BALANCES_SNAPSHOT'[_Due Days] <= 30, "1-30",
+			        BLANK()
+			    )
+			```
+		lineageTag: 7b4eb237-589f-44b3-854c-c9505fe26b8e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Issued Cohort' = ```
+			
+			    YEAR ( 'BALANCES_SNAPSHOT'[ISSUE_DATE] ) & 
+			    "- Q" & 
+			    QUARTER ( 'BALANCES_SNAPSHOT'[ISSUE_DATE] )
+			```
+		lineageTag: 18a917e2-d7db-45c1-aae4-866fdfd83f1a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOAN_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: ac72af96-a996-4921-a66c-11f3c125d52e
+		summarizeBy: none
+		sourceColumn: LOAN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PERIOD_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: ba84109e-614e-44a2-b9b3-d1166baaf6c7
+		summarizeBy: none
+		sourceColumn: PERIOD_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CURRENCY
+		dataType: string
+		lineageTag: ae8a3483-70d1-4042-baab-c1d1357ee546
+		summarizeBy: none
+		sourceColumn: CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOTAL_OUTSTANDING
+		dataType: double
+		lineageTag: 95bde71e-61e2-4b9e-9d54-bea7c0d4e132
+		summarizeBy: sum
+		sourceColumn: TOTAL_OUTSTANDING
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CUSTOMER_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 287c62fc-a8a8-4189-b5e9-fbecc8331103
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RELATION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a4a6421-c8e7-4ea4-80e8-8f366308e47a
+		summarizeBy: none
+		sourceColumn: RELATION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_CONDITION_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 61f90c2e-4999-4272-a3e6-67b19f84b2cd
+		summarizeBy: count
+		sourceColumn: LINE_CONDITION_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e516696-aed4-48a5-9f46-eb5caf08363f
+		summarizeBy: none
+		sourceColumn: LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISSUE_DATE
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 80ade355-c411-4940-9194-8f0a72a83413
+		summarizeBy: none
+		sourceColumn: ISSUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TERM
+		dataType: int64
+		formatString: 0
+		lineageTag: 7098c586-03bf-4a2c-9b47-699d48044cc0
+		summarizeBy: sum
+		sourceColumn: TERM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOAN_STATUS
+		dataType: string
+		lineageTag: 25aa4bd5-ec08-474a-b1fc-60d78d87ebf1
+		summarizeBy: none
+		sourceColumn: LOAN_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column EXCHANGE_RATE
+		dataType: double
+		lineageTag: a2bf7f8f-ccef-4468-8dca-acc007f3abe0
+		summarizeBy: sum
+		sourceColumn: EXCHANGE_RATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REFERENCE_NUMBER
+		dataType: string
+		lineageTag: 58068658-d698-4196-839f-270c62a621e8
+		summarizeBy: none
+		sourceColumn: REFERENCE_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column OUTSTANDING_PRINCIPAL
+		dataType: double
+		lineageTag: e1c34414-9ab5-4704-a5d0-ad2e73b82d38
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_PRINCIPAL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_INTEREST_A
+		dataType: double
+		lineageTag: 180669b5-3420-43c9-9ade-624e0f0edd4f
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_INTEREST_A
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_VAT_INTEREST_A
+		dataType: double
+		lineageTag: 21fcd722-d2e0-4ecb-9661-13fbdce36c8d
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_VAT_INTEREST_A
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_INTEREST_B
+		dataType: double
+		lineageTag: 50e606a2-3683-434c-b896-d966ce075d1a
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_INTEREST_B
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_VAT_INTEREST_B
+		dataType: double
+		lineageTag: a8672e61-1a6d-4eb2-a6c0-7d34edaf6030
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_VAT_INTEREST_B
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_PAST_DUE_INTEREST
+		dataType: double
+		lineageTag: aa79c3e4-792c-4bdf-844b-33f4214186b8
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_PAST_DUE_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_VAT_PAST_DUE_INTEREST
+		dataType: double
+		lineageTag: b15a8f3c-9255-4d9e-b766-9c10bb9dc852
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_VAT_PAST_DUE_INTEREST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_COMMISSION_GP
+		dataType: double
+		lineageTag: d98b519d-21c4-4b21-8a6a-02e2de77e4d3
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OUTSTANDING_VAT_COMMISSION_GP
+		dataType: double
+		lineageTag: 2f3f4fde-72bd-427d-94a6-bb00ca819fb2
+		summarizeBy: sum
+		sourceColumn: OUTSTANDING_VAT_COMMISSION_GP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MAX_DUE_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 785b4a43-8636-4d2b-b1d2-4cf5bb58437d
+		summarizeBy: none
+		sourceColumn: MAX_DUE_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DAYS_SINCE_ISSUE
+		dataType: int64
+		formatString: 0
+		lineageTag: 25c63f50-d22b-4db0-bb9a-d6f6ec22aae6
+		summarizeBy: sum
+		sourceColumn: DAYS_SINCE_ISSUE
+
+		annotation SummarizationSetBy = Automatic
+
+	column BUCKET
+		dataType: string
+		lineageTag: 1f2c69bf-ae30-478f-9608-a2178163ca3e
+		summarizeBy: none
+		sourceColumn: BUCKET
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLIENT_AT_RISK_FLAG
+		dataType: int64
+		formatString: 0
+		lineageTag: 17645a69-0735-48b9-b3b2-ab0b7beda0d0
+		summarizeBy: sum
+		sourceColumn: CLIENT_AT_RISK_FLAG
+
+		annotation SummarizationSetBy = Automatic
+
+	column GROUP_NAME
+		dataType: string
+		lineageTag: c1149a8d-4b22-4ddb-b88b-03e4cd0c2390
+		summarizeBy: none
+		sourceColumn: GROUP_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAYS_PAST_DUE
+		dataType: int64
+		formatString: 0
+		lineageTag: b34317cc-b30e-4b4e-ba6a-74a34ed7bcab
+		summarizeBy: sum
+		sourceColumn: DAYS_PAST_DUE
+
+		annotation SummarizationSetBy = Automatic
+
+	column FIRST_WO_RECORD
+		dataType: string
+		lineageTag: a08ece0f-127b-4f25-af3f-eba5cb8c0952
+		summarizeBy: none
+		sourceColumn: FIRST_WO_RECORD
+
+		annotation SummarizationSetBy = Automatic
+
+	column DS_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7c89ae66-a000-484c-a70b-3ce16ac2fba2
+		summarizeBy: none
+		sourceColumn: DS_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column INT_A_90DPD
+		dataType: string
+		lineageTag: b8e0f52e-4d46-4ca4-bdd7-a70b096b8b9a
+		summarizeBy: none
+		sourceColumn: INT_A_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_INT_A_90DPD
+		dataType: string
+		lineageTag: e0988a58-bac5-4ff8-aca4-a9f761b6b24a
+		summarizeBy: none
+		sourceColumn: VAT_INT_A_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column INT_B_90DPD
+		dataType: string
+		lineageTag: 9475a080-08c0-4590-b531-175da7728767
+		summarizeBy: none
+		sourceColumn: INT_B_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_INT_B_90DPD
+		dataType: string
+		lineageTag: 2b8a5246-53f4-48ca-90a1-65e1b63d55d3
+		summarizeBy: none
+		sourceColumn: VAT_INT_B_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column PAST_DUE_INT_90DPD
+		dataType: string
+		lineageTag: 1a47afe4-d3a8-4356-824d-42c002925b8f
+		summarizeBy: none
+		sourceColumn: PAST_DUE_INT_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_PAST_DUE_INT_90DPD
+		dataType: string
+		lineageTag: fae9e578-b419-4bd8-a8d1-9a686fe64e45
+		summarizeBy: none
+		sourceColumn: VAT_PAST_DUE_INT_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMM_GP_90DPD
+		dataType: string
+		lineageTag: 5d5f9d67-181f-44cc-a32a-91553a0009f9
+		summarizeBy: none
+		sourceColumn: COMM_GP_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_COMM_GP_90DPD
+		dataType: string
+		lineageTag: 7f501b01-5d26-422e-a5ce-2e3c63de51ee
+		summarizeBy: none
+		sourceColumn: VAT_COMM_GP_90DPD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BALANCES_SNAPSHOT = m
+		mode: import
+		queryGroup: AUX_TABLES
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WorkspaceId = Workspaces{[workspaceId=WorkspaceId]}[Data],
+				    DataflowId = WorkspaceId{[dataflowId=DataflowId]}[Data],
+				    TableName = DataflowId{[entity="BALANCES_SNAPSHOT",version=""]}[Data]
+				in
+				    TableName
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
